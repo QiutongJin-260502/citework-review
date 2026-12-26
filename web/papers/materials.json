@@ -1,0 +1,642 @@
+{
+  "title": "DeePMD-kit v2: A software package for deep potential models",
+  "authors": "Jinzhe Zeng et al.",
+  "year": 2023,
+  "doi": "10.1063/5.0155600",
+  "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10445636.1/PMC10445636.1.pdf",
+  "license": "CC BY 4.0",
+  "sections": [
+    {
+      "page": 2,
+      "text": "DeePMD-kit is a powerful open-source software package that facilitates molecular dynamics simulations using machine learning potentials known as Deep Potential (DP) models. This package, which was released in 2017, has been widely used in the fields of physics, chemistry, biology, and material science for studying atomistic systems."
+    },
+    {
+      "page": 2,
+      "text": "The current version of DeePMD-kit offers numerous advanced features, such as DeepPot-SE, attention-based and hybrid descriptors, the ability to fit tensile properties, type embedding, model deviation, DP-range correction, DP long range, graphics processing unit support for customized operators, model compression, non-von Neumann molecular dynamics, and improved usability, including documentation, compiled binary packages, graphical user interfaces, and application programming interfaces. This article presents an overview of the current major version of the DeePMD-kit package, highlighting its features and technical details."
+    },
+    {
+      "page": 2,
+      "text": "Additionally, this article presents a comprehensive procedure for conducting molecular dynamics as a representative application, benchmarks the accuracy and efficiency of different models, and discusses ongoing developments."
+    },
+    {
+      "page": 2,
+      "text": "In recent years, the increasing popularity of machine learning potentials (MLPs) has revolutionized molecular dynamics (MD) simulations across various fields, including neural network potentials (NNPs), message passing models, and other machine learning models. Numerous software packages have been developed to support the use of MLPs. One of the main reasons for the widespread adoption of MLPs is their exceptional speed and accuracy, which outperform traditional molecular mechanics (MM) and ab initio quantum mechanics (QM) methods. As a result, MLP-powered MD simulations have become ubiquitous in the field and are increasingly recognized as a valuable tool for studying atomistic systems."
+    },
+    {
+      "page": 2,
+      "text": "The DeePMD-kit is an open-source software package that facilitates molecular dynamics (MD) simulations using neural network potentials. The package was first released in 2017 and has since undergone rapid development with contributions from many developers. The DeePMD-kit implements a series of MLP models known as Deep Potential (DP) models, which have been widely adopted in the fields of physics, chemistry, biology, and material science for studying a broad range of atomistic systems. These systems include metallic materials, non-metallic inorganic materials, water, organic systems, solutions, gas-phase systems, macromolecular systems, and interfaces."
+    },
+    {
+      "page": 3,
+      "text": "As a result, the DeePMD-kit is a powerful and versatile tool that can be used to simulate a wide range of atomistic systems. Here, we present three exemplary instances that highlight its diverse applications."
+    },
+    {
+      "page": 3,
+      "text": "Theoretical investigation of the water phase diagram poses a significant challenge due to the requirement for a highly accurate model of water interatomic interactions. Consequently, it serves as an exceptionally stringent test for the model’s accuracy and provides a means to validate the software implementation necessary for molecular dynamics simulations used in phase diagram calculations. Zhang et al. utilized DeePMD-kit to construct a deep potential model for the water system, covering a range of thermodynamic states from 0 to 2400 K and 0–50 GPa."
+    },
+    {
+      "page": 3,
+      "text": "The model was trained on density functional theory (DFT) data generated using the SCAN approximation of the exchange–correlation functional and exhibited consistent accuracy [with an Root mean square error (RMSE) of less than 1 meV/H2O] within the relevant thermodynamic range. Moreover, it accurately predicted fluid, molecular, and ionic phases and all stable ice polymorphs within the range, except for phases III and XV. The study extensively investigated the two first-order phase transitions from ice VII to VII” and VII” to ionic fluid and the atomistic mechanism of proton diffusion, leveraging the model’s capability and high accuracy in predicting water molecule ionization."
+    },
+    {
+      "page": 3,
+      "text": "Another challenging area is condensed-phase MD simulations, as long-range interactions are critical for modeling heterogeneous systems in the condensed phase. Electrostatic interactions are not only the longest but also are well-understood, and linear-scaling methods exist for their efficient computation at the point charge, multipole, and quantum mechanical levels. Fast semiempirical quantum mechanical methods can be developed that can accurately and efficiently model charge densities and many-body effects in the long-range but may still lack quantitative accuracy in the mid-range (typically less than 8 Å). This limits the predictive capability of the methods in condensed-phase simulations."
+    },
+    {
+      "page": 3,
+      "text": "Zeng et al. created a new Δ-MLP method called Deep Potential-Range correction (DPRc) to integrate with combined quantum mechanical/molecular mechanical (QM/MM) potentials, which corrects the potential energy from a fast, linear-scaling low-level semiempirical QM/MM theory to a high-level ab initio QM/MM theory. Unlike many of the emerging Δ-MLPs that correct internal QM energy and forces, the DPRc model corrects both the QM–QM and QM–MM interactions of a QM/MM calculation in a manner that conserves energy as MM atoms enter (or leave) the vicinity of the QM region."
+    },
+    {
+      "page": 3,
+      "text": "This enables the model to be easily integrated as a mid-ranged correction to the potential energy within molecular simulation software that uses non-bonded lists, i.e., for each atom, a list of other atoms within a fixed cut-off distance (typically 8–12 Å). The trained DPRc model with a 6 Å range-correction was applied to simulate RNA 2′-O-transphosphorylation reactions in solution in long timescales and obtain better free energy estimates with the help of the generalization of the weighted thermodynamic perturbation (gwTP) method."
+    },
+    {
+      "page": 3,
+      "text": "Very recently, Zeng et al. have trained a Δ-MLP correction model called Quantum Deep Potential Interaction (QDπ) for drug-like molecules, including tautomeric forms and protonation states, which was found to be superior to other semiempirical methods and pure MLP models."
+    },
+    {
+      "page": 3,
+      "text": "The third important application is large-scale reactive MD simulations over a nanosecond time scale, which enable the construction of interwoven reaction networks for complex reactive systems instead of focusing on studying a single reaction. These simulations require the potential energy model to be accurate and computationally efficient, covering the chemical space of possible reactions. Zeng et al. introduced a deep potential model for simulating 1 ns methane combustion reactions and identified 798 different chemical reactions in both space and time using the ReacNetGenerator package."
+    },
+    {
+      "page": 3,
+      "text": "The concurrent learning procedure was adopted and proved crucial in exploring known and unknown chemical space during the complex reaction process. Subsequent work conducted by the research team extended these simulations to more complex reactive systems, including linear alkane pyrolysis, decomposition of explosive, and the growth of polycyclic aromatic hydrocarbon."
+    },
+    {
+      "page": 3,
+      "text": "Compared to its initial release, DeePMD-kit has evolved significantly, with the current version (v2.2.1) offering an extensive range of features. These include DeepPot-SE, attention-based, and hybrid descriptors, the ability to fit tensorial properties, type embedding, model deviation, Deep Potential-Range Correction (DPRc), Deep Potential Long Range (DPLR), graphics processing unit (GPU) support for customized operators, model compression, non-von Neumann molecular dynamics (NVNMD), and various usability improvements, such as documentation, compiled binary packages, graphical user interfaces (GUIs), and application programming interfaces (APIs)."
+    },
+    {
+      "page": 3,
+      "text": "This article provides an overview of the current major version of the DeePMD-kit, highlighting its features and technical details, presenting a comprehensive procedure for conducting molecular dynamics as a representative application, benchmarking the accuracy and efficiency of different models, and discussing ongoing developments."
+    },
+    {
+      "page": 3,
+      "text": "In this section, we introduce features from the perspective of components (shown in Fig. 1). A component represents units of computation. It is organized as a Python class inside the package, and a corresponding TensorFlow static graph will be created at runtime."
+    },
+    {
+      "page": 3,
+      "text": "A Deep Potential (DP) model, denoted by M, can be generally represented as [Eq. (1)], where y_i is the fitting properties, F is the fitting network (introduced in Sec. II A 3), and D is the descriptor (introduced in Sec. II A 2). x = (r_i, α_i), with r_i being the Cartesian coordinates and α_i being the chemical species, denotes the degrees of freedom of the atom i. The indices of the neighboring atoms (i.e., atoms within a certain cutoff radius) of atom i are given by the notation n(i). Note that the Cartesian coordinates can be either under the periodic boundary condition (PBC) or in vacuum (under the open boundary condition)."
+    },
+    {
+      "page": 4,
+      "text": "From Eq. (1), one may compute the global property of the system by [Eq. (2)], where N is the number of atoms in a frame. For example, if y_i represents the potential energy contribution of atom i, then y gives the total potential energy of the frame. In the following text, N_c is the expected maximum number of neighboring atoms, which is the same constant for all atoms over all frames. A matrix with a dimension of N_c will be padded if the number of neighboring atoms is less than N_c."
+    },
+    {
+      "page": 4,
+      "text": "A neural network (NN) function N is the composition of multiple layers L^((i)), [Eq. (3)]. In the DeePMD-kit package, a layer L may be one of the following forms depending on whether a ResNet is used and the number of nodes: [Eq. (4)], where x∈ℝ^(N_1) is the input vector and y∈ℝ^(N_2) is the output vector. w∈ℝ^(N_1×N_2) and b∈ℝ^(N_2) are weights and biases, respectively, both of which are trainable. ŵ∈ℝ^(N_2) can be either a trainable vector, which represents the “timestep” in the skip connection, or a vector of all ones 1 = {1, 1, …, 1}, which disables the time step. ϕ is the activation function."
+    },
+    {
+      "page": 4,
+      "text": "In theory, the activation function can be any form, and the following functions are provided in the DeePMD-kit package: hyperbolic tangent (tanh), rectified linear unit (ReLU), ReLU6, softplus, sigmoid, Gaussian error linear unit (GELU), and identity. Among these activation functions, ReLU and ReLU6 are not continuous in the first-order derivative, and others are continuous up to the second-order derivative."
+    },
+    {
+      "page": 4,
+      "text": "DeePMD-kit supports multiple atomic descriptors, including the local frame descriptor, the two-body and three-body embedding DeepPot-SE descriptor, the attention-based descriptor, and the hybrid descriptor that is defined as a combination of multiple descriptors. In the following text, we use D^i=D(x_i,{x_j}_(j∈n(i));θ_d) to represent the atomic descriptor of the atom i."
+    },
+    {
+      "page": 4,
+      "text": "The local frame descriptor D^i∈ℝ^(N_c×{1,4}) (sometimes simply called the DPMD model), which is the first version of the DP descriptor, is constructed by using either full information or radial-only information, [Eq. (5)], where (x_ij, y_ij, z_ij) are three Cartesian coordinates of the relative position between atoms i and j, i.e., r_ij = r_i − r_j = (x_ij, y_ij, z_ij) in the local frame, and r_ij = |r_ij| is its norm."
+    },
+    {
+      "page": 5,
+      "text": "The limitation of the local frame descriptor is that it is not smooth at the cutoff radius and the exchanging of the order of two nearest neighbors [i.e., the swapping of a(i) and b(i)], so its usage is limited. We note that the local frame descriptor is the only non-smooth descriptor among all DP descriptors, and we recommend using other descriptors for the usual system."
+    },
+    {
+      "page": 5,
+      "text": "The two-body embedding smooth edition of the DP descriptor D^i∈ℝ^(M×M_<) is usually named DeepPot-SE descriptor. It is noted that the descriptor is a multi-body representation of the local environment of the atom i. We call it “two-body embedding” because the embedding network takes only the distance between atoms i and j (see below), but it is not implied that the descriptor takes only the pairwise information between i and its neighbors. The descriptor, using either full information or radial-only information, is given by [Eq. (11)], where R^i∈ℝ^(N_c×{1,4}) is the coordinate matrix, and each row of R^i can be constructed as [Eq. (12)], where r_ij = r_j − r_i = (x_ij, y_ij, z_ij) is the relative coordinate and r_ij = ‖r_ij‖ is its norm."
+    },
+    {
+      "page": 5,
+      "text": "The switching function s(r) is defined as [Eq. (13)], where x=(r−r_s)/(r_c−r_s) switches from 0 at r_s to 1 at the cutoff radius r_c and [x^3(−6x^2+15x−10)+1] switches from 1 at r_s to 0 at r_c. The switching function s(r) is smooth in the sense that the second-order derivative is continuous. The derivation process of the fifth-order polynomial [x^3(−6x^2+15x−10)+1] can be found in Appendix A."
+    },
+    {
+      "page": 5,
+      "text": "Each row of the embedding matrix G^i∈ℝ^(N_c×M) consists of M nodes from the output layer of an NN function N_(e,2) of s(r_ij), [Eq. (14)], where the NN function N was given in Eq. (4) and the subscript “e, 2” is used to distinguish the NN from other NNs used in the DP model. In Eq. (14), the network parameters are not explicitly written. G_<^(i)∈ℝ^(N_c×M_<) only takes first M_< columns of G^i to reduce the size of D^i. r_s, r_c, M, and M_< are hyperparameters provided by the user. Compared to the local frame descriptor, the DeepPot-SE is continuous up to the second-order derivative in its domain."
+    },
+    {
+      "page": 5,
+      "text": "The three-body embedding DeepPot-SE descriptor incorporates bond-angle information, making the model more accurate. The descriptor D^i can be represented as [Eq. (15)], where R^i is defined by Eq. (12). Currently, only the full information case of R^i is supported by the three-body embedding. Similar to Eq. (14), each element of G^i∈ℝ^(N_c×N_c×M) comes from M nodes from the output layer of an NN N_(e,3) function, [Eq. (16)], where (θ_i)_(jk)=(R^i)_j⋅(R^i)_k considers the angle form of two neighbors (j and k)."
+    },
+    {
+      "page": 5,
+      "text": "The notation “:” in Eq. (15) indicates the contraction between matrix R^i(R^i)^T and the first two dimensions of tensor G^i. The network parameters are also not explicitly written in Eq. (16)."
+    },
+    {
+      "page": 5,
+      "text": "For a system with multiple chemical species (|{α_i}| > 1), parameters of the embedding network N_(e,{2,3}) are as follows chemical-species-wise in Eqs. (14) and (16): [Eq. (17)], [Eq. (18)]. Thus, there will be N_t^(2) or N_t embedding networks, where N_t is the number of chemical species. To improve the performance of matrix operations, n(i) is divided into blocks of different chemical species."
+    },
+    {
+      "page": 5,
+      "text": "Each matrix with a dimension of N_c is divided into corresponding blocks, and each block is padded to N_c^(α_j) separately. The limitation of this approach is that when there are large numbers of chemical species, such as 57 elements in the OC2M dataset, the number of embedding networks will become 3249 or 57, requiring large memory and decreasing computing efficiency."
+    },
+    {
+      "page": 6,
+      "text": "The NN function N was given in Eq. (4). Based on Eqs. (14) and (16), the type embeddings of central and neighboring atoms A^i and A^j are added as an extra input of the embedding network N_(e,{2,3}), [Eq. (20)], [Eq. (21)]. In this way, all chemical species share the same network parameters through the type embedding."
+    },
+    {
+      "page": 6,
+      "text": "An attention-based descriptor D^i∈ℝ^(M×M_<), which is proposed in the pretrainable DPA-1 model, is given by [Eq. (22)], where Ĝ^i represents the embedding matrix G^i after additional self-attention mechanism and R^i is defined by the full case in Eq. (12). Note that we obtain G^i from Eq. (20) using the type embedding method by default in this descriptor."
+    },
+    {
+      "page": 6,
+      "text": "To perform the self-attention mechanism, the queries Q^(i,l)∈ℝ^(N_c×d_k), keys K^(i,l)∈ℝ^(N_c×d_k), and values V^(i,l)∈ℝ^(N_c×d_v) are first obtained, [Eq. (23)], [Eq. (24)], [Eq. (25)], where Q_l, K_l, V_l represent three trainable linear transformations that output the queries and keys of dimension d_k and values of dimension d_v and l is the index of the attention layer. The input embedding matrix to the attention layers, denoted by G^(i,0), is chosen as the two-body embedding matrix (14)."
+    },
+    {
+      "page": 6,
+      "text": "Then, the scaled dot-product attention method is adopted, [Eq. (26)], where φ(Q^(i,l),K^(i,l),R^(i,l))∈ℝ^(N_c×N_c) is attention weights. In the original attention method, one typically has φ(Q^(i,l),K^(i,l))=softmax((Q^(i,l)(K^(i,l))^T)/(√(d_k))), with √(d_k) being the normalization temperature. This is slightly modified to incorporate the angular information, [Eq. (27)], where R̂^i∈ℝ^(N_c×3) denotes normalized relative coordinates, R̂_j^(i)=(r_(ij))/(‖r_(ij)‖), and ⊙ means element-wise multiplication."
+    },
+    {
+      "page": 6,
+      "text": "Then, layer normalization is added in a residual way to finally obtain the self-attention local embedding matrix Ĝ^i=G^(i,L_a) after L_a attention layers, [Eq. (28)]."
+    },
+    {
+      "page": 6,
+      "text": "A hybrid descriptor D_(hyb)^(i) concatenates multiple kinds of descriptors into one descriptor, [Eq. (29)]. The list of descriptors can be different types or the same descriptors with different parameters. This way, one can set the different cutoff radii for different descriptors."
+    },
+    {
+      "page": 6,
+      "text": "The compression of the DP model uses three techniques, tabulated inference, operator merging, and precise neighbor indexing, to improve the performance of model training and inference when the model parameters are properly trained."
+    },
+    {
+      "page": 6,
+      "text": "For better performance, the NN inference can be replaced by tabulated function evaluations if the input of the NN is of dimension one. The embedding networks N_(e,2) defined by (14) and N_(e,3) defined by (16) are of this type. The idea is to approximate the output of the NN by a piece-wise polynomial fitting. The input domain (a compact domain in ℝ) is divided into L_c equally spaced intervals, in which we apply a fifth-order polynomial g_m^(l)(x) approximation of the mth output component of the NN function, [Eq. (30)], where l = 1, 2, …, L_c is the index of the intervals, x_1,…,x_(L_c),x_(L_c+1) are the endpoints of the intervals, and a_m^(l), b_m^(l), c_m^(l), d_m^(l), e_m^(l), and f_m^(l) are the fitting parameters."
+    },
+    {
+      "page": 7,
+      "text": "The first- and second-order derivatives are easily calculated by the back-propagation of the NN functions."
+    },
+    {
+      "page": 7,
+      "text": "In the standard DP model inference, taking the two-body embedding descriptor as an example, the matrix product (G^i)^TR requires the transfer of the tensor G^i between the register and the host/device memories, which usually becomes the bottle-neck of the computation due to the relatively small memory bandwidth of the GPUs. The compressed DP model merges the matrix multiplication (G^i)^TR with the tabulated inference step. More specifically, once one column of (G^i)^T is evaluated, it is immediately multiplied with one row of the environment matrix in the register, and the outer product is deposited to the result of (G^i)^TR."
+    },
+    {
+      "page": 7,
+      "text": "By the operator merging technique, the allocation of G^i and the memory movement between register and host/device memories is avoided. The operator merging of the three-body embedding can be derived analogously."
+    },
+    {
+      "page": 7,
+      "text": "The first dimension, N_c, of the environment (R^i) and embedding (G^i) matrices is the expected maximum number of neighbors. If the number of neighbors of an atom is smaller than N_c, the corresponding positions of the matrices are pad with zeros. In practice, if the real number of neighbors is significantly smaller than N_c, a notable operation is spent on the multiplication of padding zeros. In the compressed DP model, the number of neighbors is precisely indexed at the tabulated inference stage, further saving computational costs."
+    },
+    {
+      "page": 7,
+      "text": "The fitting network can fit the potential energy of a system, along with the force and the virial, and tensorial properties, such as the dipole and the polarizability."
+    },
+    {
+      "page": 7,
+      "text": "In the DP model (1), we let the fitting network F_0 map the descriptor D^i to a scalar, where the subscript “0” means that the output is a zero-order tensor (i.e., scalar). The model can then be used to predict the total potential energy of the system by [Eq. (37)], where the output of the fitting network is treated as the atomic potential energy contribution, i.e., E_i. The output scalar can also be treated as other scalar properties defined on an atom, for example, the partial charge of atom i."
+    },
+    {
+      "page": 7,
+      "text": "In some cases, atomic-specific or frame-specific parameters, such as electron temperature, may be treated as extra input to the fitting network. We denote the atomic and frame-specific parameters by P^i∈ℝ^(N_p) (with N_p being the dimension) and Q∈ℝ^(N_q) (with N_q being the dimension), respectively, [Eq. (38)]."
+    },
+    {
+      "page": 7,
+      "text": "The atomic force F_i and the virial tensor Ξ = (Ξ_αβ) (if PBC is applied) can be derived from the potential energy E, [Eq. (39)], [Eq. (40)], where r_i,α and F_i,α denote the αth component of the coordinate and force of atom i. h_αβ is the βth component of the αth basis vector of the simulation region."
+    },
+    {
+      "page": 7,
+      "text": "To represent the first-order tensorial properties (i.e., vector properties), we let the fitting network, denoted by F_1, output an M-dimensional vector; then, we have the representation [Eq. (41)]. We let the fitting network F_2 output an M-dimensional vector, and the second-order tensorial properties (matrix properties) are formulated as [Eq. (42)], where G^i and R^i can be found at Eqs. (12) and (14) (full case), respectively. Thus, the tensor fitting network requires the descriptor to have the same or similar form as the DeepPot-SE descriptor. The NN functions F_1 and F_2 were given in Eq. (4)."
+    },
+    {
+      "page": 7,
+      "text": "The total tensor T (total dipole T^(1) or total polarizability T^(2)) is the sum of the atomic tensor, [Eq. (43)]. The tensorial models can be used to calculate the IR spectrum and Raman spectrum."
+    },
+    {
+      "page": 7,
+      "text": "Similar to the embedding networks, if the type embedding approach is not used, the fitting network parameters are chemical-species-wise, and there are N_t sets of fitting network parameters. For performance, atoms are sorted by their chemical species α_i in advance. Taking an example, the atomic energy E_i is represented as follows based on Eq. (38): [Eq. (44)]. When the type embedding is used, all chemical species share the same network parameters, and the type embedding is inserted into the input of the fitting networks in Eq. (38), [Eq. (45)]."
+    },
+    {
+      "page": 8,
+      "text": "In this way, long-ranged electrostatic interactions can be modeled efficiently using the particle mesh Ewald method or its extensions for multipolar and QM/MM potentials. In a DPRc model, the switch function in Eq. (13) is modified to disable MM–MM interaction, [Eq. (46)], where s_DPRc(r_ij) is the new switch function and s(r_ij) is the old one in Eq. (13). This ensures that the forces between MM atoms are zero, i.e., [Eq. (47)]."
+    },
+    {
+      "page": 8,
+      "text": "The fitting network in Eq. (38) is revised to remove energy bias from MM atoms, [Eq. (48)], where 0 is a zero matrix. It is worth mentioning that the usage of DPRc is not limited to its initial design for QM/MM correction and can be expanded to any similar interaction."
+    },
+    {
+      "page": 8,
+      "text": "The Deep Potential Long Range (DPLR) model adds the electrostatic energy to the total energy, [Eq. (49)], where E_DP is the short-range contribution constructed as the standard energy model in Eq. (37) that is fitted against (E* − E_ele). E_ele is the electrostatic energy introduced by a group of Gaussian distributions that is an approximation of the electronic structure of the system and is calculated in Fourier space by [Eq. (50)], where β is a freely tunable parameter that controls the spread of the Gaussians."
+    },
+    {
+      "page": 8,
+      "text": "L is the cutoff in Fourier space, and S(m), the structure factor, is given by [Eq. (51)], where ı=√(−1) denotes the imaginary unit, r_i indicates ion coordinates, q_i is the charge of the ion i, and W_n is the nth Wannier centroid (WC), which can be obtained from a separated dipole model in Eq. (42). It can be proved that the error in the electrostatic energy introduced by the Gaussian approximations is dominated by a summation of dipole-quadrupole interactions that decay as r^−4, where r is the distance between the dipole and quadrupole."
+    },
+    {
+      "page": 8,
+      "text": "In applications such as the radiation damage simulation, the interatomic distance may become too close so that the DFT calculations fail. In such cases, the DP model that is an approximation of the DFT potential energy surface is usually replaced by an empirical potential, such as the Ziegler–Biersack–Littmark (ZBL) screened nuclear repulsion potential in radiation damage simulations. The DeePMD-kit package supports the interpolation between DP and an empirical pairwise potential, [Eq. (52)], where w_i is the interpolation weight and E_i^(pair) is the atomic contribution due to the pairwise potential u^pair(r), i.e., [Eq. (53)]. The interpolation weight w_i is defined by [Eq. (54)], where u_i = (σ_i − r_a)/(r_b − r_a)."
+    },
+    {
+      "page": 8,
+      "text": "The derivation process of Eq. (54) can be found in Appendix A. In the range [r_a, r_b], the DP model smoothly switched off and the pairwise potential smoothly switched on from r_b to r_a. σ_i is the softmin of the distance between atom i and its neighbors, [Eq. (55)], where the scale α_s is a tunable scale of the interatomic distance r_ij. The pairwise potential u^pair(r) is defined by a user-defined table that provides the value of u^pair on an evenly discretized grid from 0 to the cutoff distance."
+    },
+    {
+      "page": 8,
+      "text": "Based on DP models M defined in Eq. (1), a trainer should also be defined to train parameters in the model, including weights and biases in Eq. (4). The learning rate γ, the loss function L, and the training process should be given in a trainer."
+    },
+    {
+      "page": 9,
+      "text": "The loss function L is given by a weighted sum of different fitting property loss L_p, [Eq. (58)], where B is the mini-batch of data. x = {x^k} is the dataset. x^k=(x_1^(k),…,x_N^(k)) is a single data frame from the set and is composed of all the degrees of freedom of the atoms. η denotes the property to be fit. For each property, p_η is a prefactor given by [Eq. (59)], where p_η^(start) and p_η^(limit) are hyperparameters that give the prefactor at the first training step and the infinite training steps, respectively. γ(τ) is the learning rate defined by Eq. (56)."
+    },
+    {
+      "page": 9,
+      "text": "The loss function of a specific fitting property L_η is defined by the mean squared error (MSE) of a data frame and is normalized by the number of atoms N if η is a frame property that is a linear combination of atomic properties. Taking an example, if an energy model is fitted as given in Eq. (37), the properties η could be energy E, force F, virial Ξ, relative energy ΔE, or any combination among them, and the loss functions of them are [Eq. (60)], [Eq. (61)], [Eq. (62)], [Eq. (63)], where F_k,α is the αth component of the force on atom k and the superscript “*” indicates the label of the property that should be provided in advance. Using N ensures that each loss of fitting property is averaged over atomic contributions before they contribute to the total loss by weight."
+    },
+    {
+      "page": 9,
+      "text": "If part of atoms is more important than others, for example, certain atoms play an essential role when calculating free energy profiles or kinetic isotope effects, the MSE of atomic forces with prefactors q_k can also be used as the loss function, [Eq. (64)]. The atomic forces with larger prefactors will be fitted more accurately than those in other atoms."
+    },
+    {
+      "page": 9,
+      "text": "If some forces are quite large, for example, forces can be greater than 60 eV/Å in high-temperature reactive simulations, one may also prefer that the force loss is relative to the magnitude instead of Eq. (61), [Eq. (65)], where ν is a small constant used to protect an atom where the magnitude of F_k^(*) is small from having a large L_F^(r). Benefiting from the relative force loss, small forces can be fitted more accurately."
+    },
+    {
+      "page": 9,
+      "text": "During the training process, the loss function is minimized by the stochastic gradient descent algorithm Adam. Ideally, the resulting parameter is the minimizer of the loss function, [Eq. (66)]. In practice, the Adam optimizer stops at the step τ_stop, and the learning rate varies according to scheme (56). τ_stop is a hyperparameter usually set to several million."
+    },
+    {
+      "page": 9,
+      "text": "The multi-task training process can simultaneously handle different datasets with properties that cannot be fitted in one network (e.g., properties from DFT calculations under different exchange–correlation functionals or different basis sets). These datasets are denoted by x^((1)),…,x^((n_t)). For each dataset, a training task is defined as [Eq. (67)]. During the multi-task training process, all tasks share one descriptor with trainable parameters θ_d, while each of them has its own fitting network with trainable parameters θ_f^((t)); thus, θ^((t))={θ_d,θ_f^((t))}."
+    },
+    {
+      "page": 9,
+      "text": "At each training step, a task is randomly picked from 1, …, n_t, and the Adam optimizer is executed to minimize L^(t) for one step to update the parameter θ^(t). If different fitting networks have the same architecture, they can share the parameters of some layers to improve training efficiency."
+    },
+    {
+      "page": 9,
+      "text": "Model deviation ϵ_y is the standard deviation of properties y inferred by an ensemble of models M_1,…,M_(n_m) that are trained by the same dataset(s) with the model parameters initialized independently. The DeePMD-kit supports y to be the atomic force F_i and the virial tensor Ξ. The model deviation is used to estimate the error of a model at a certain data frame, denoted by x, containing the coordinates and chemical species of all atoms."
+    },
+    {
+      "page": 10,
+      "text": "Small ϵ_F,i means the model has learned the given data; otherwise, it is not covered, and the training data needs to be expanded. If the magnitude of F_i or Ξ is quite large, a relative model deviation ϵ_F,i,rel or ϵ_Ξ,αβ,rel can be used instead of the absolute model deviation, [Eq. (71)], [Eq. (72)], where ν is a small constant used to protect an atom where the magnitude of F_i or Ξ is small from having a large model deviation."
+    },
+    {
+      "page": 10,
+      "text": "Statistics of ϵ_F,i and ϵ_Ξ,αβ can be provided, including the maximum, average, and minimal model deviation over the atom index i and over the component index α, β, respectively. The maximum model deviation of forces ϵ_F,max in a frame was found to be the best error indicator in a concurrent or active learning algorithm."
+    },
+    {
+      "page": 10,
+      "text": "In addition to incorporating new powerful features, DeePMD-kit has been designed with the following goals in mind: high performance, high usability, high extensibility, and community engagement. These goals are crucial for DeePMD-kit to become a widely-used platform across various computational fields. In this section, we will introduce several technical implementations that have been put in place to achieve these goals."
+    },
+    {
+      "page": 10,
+      "text": "The DeePMD-kit utilizes TensorFlow’s computational graph architecture to construct its DP models, which are composed of various operators implemented with C++, including customized ones, such as the environment matrix, Ewald summation, compressed operator, and their backward propagations. The auto-grad mechanism provided by TensorFlow is used to compute the derivatives of the DP model with respect to the input atomic coordinates and simulation cell tensors. To optimize performance, some of the critical customized operators are implemented for GPU execution using CUDA or ROCm toolkit libraries."
+    },
+    {
+      "page": 10,
+      "text": "The DeePMD-kit provides Python, C++, and C APIs for inference, facilitating easy integration with third-party software packages. As indicated in Fig. 2, the code of the DeePMD-kit consists of the following modules:"
+    },
+    {
+      "page": 10,
+      "text": "The core C++ library provides the implementation of customized operators, such as the atomic environmental matrix, neighbor lists, and compressed neural networks. It is important to note that the core C++ library is independently built and tested without TensorFlow’s C++ interface."
+    },
+    {
+      "page": 10,
+      "text": "The GPU library (CUDA or ROCm), an optional part of the core C++ library, is used to compute customized operators on GPU devices other than central processing units (CPUs). This library depends on the GPU toolkit library (NVIDIA CUDA Toolkit or AMD ROCm Toolkit) and is also independently built and tested."
+    },
+    {
+      "page": 10,
+      "text": "The DP operators library contains several customized operators not supported by TensorFlow. TensorFlow provides both Python and C++ interfaces to implement some customized operators, with the TensorFlow C++ library packaged inside its Python package."
+    },
+    {
+      "page": 10,
+      "text": "The “model definition” module, written in Python, is used to generate computing graphs composed of TensorFlow operators, DP customized operators, and model parameters organized as “variables.” The graph can be saved into a file that can be restored for inference. It depends on the TensorFlow Python API (version 1, tf.compat.v1) and other Python dependencies, such as the NumPy and H5Py packages."
+    },
+    {
+      "page": 10,
+      "text": "The Python application programming interface (API) is used for inference and can read computing graphs from a file and use the TensorFlow Python API to execute the graph."
+    },
+    {
+      "page": 10,
+      "text": "The C++ API, built on the TensorFlow C++ interface, does the same thing as the Python API for inference."
+    },
+    {
+      "page": 10,
+      "text": "The C API is a wrapper of the C++ API and provides the same features as the C++ API. Compared to the C++ API, the C API has a more stable application binary interface (ABI) and ensures backward compatibility."
+    },
+    {
+      "page": 10,
+      "text": "The header-only C++ API is a wrapper of the C API and provides the same interface as the C++ API. It has the same stable ABI as the C API but still takes advantage of the flexibility of C++."
+    },
+    {
+      "page": 10,
+      "text": "The command line interface (CLI) is provided to both general users and developers and is used for both training and inference. It depends on the model definition module and the Python API."
+    },
+    {
+      "page": 10,
+      "text": "The CMake build system manages all modules, and the pip and scikit-build packages are used to distribute DeePMD-kit as a Python package. The standard Python unit testing framework is used for unit tests on all Python codes, while GoogleTest software is used for tests on all C++ codes. GitHub Actions automates build, test, and deployment pipelines."
+    },
+    {
+      "page": 10,
+      "text": "In the TensorFlow framework, a static graph combines multiple operators with inputs and outputs. Two kinds of operators are time-consuming during training or inference. The first one is TensorFlow’s native operators for neural networks (see Sec. II A 1) and matrix operations, which have been fully optimized by the TensorFlow framework itself for both CPU and GPU architectures. Second, the DeePMD-kit’s customized operators are for computing the atomic environment [Eqs. (6) and (12)], for interpolation with a pairwise potential, and for the tabulated inference of the embedding matrix [Eq. (30)]."
+    },
+    {
+      "page": 11,
+      "text": "The operator of the environment matrix includes two steps: formatting the neighbor list and computing the matrix elements of R. In the formatting step, the neighbors of the atom i are sorted according to their type α_j, their distance r_ij to atom i, and finally their index j. To improve sorting performance on GPUs, the atomic type, distance, and index are compressed into a 64-bit integer S∈ℕ used for sorting, [Eq. (73)]. The sorted neighbor index is decompressed from the sorted S and then used to format the neighbor list."
+    },
+    {
+      "page": 11,
+      "text": "Users may prefer to utilize multiple CPU cores, GPUs, or hardware across multiple nodes to achieve faster performance and larger memory during training or molecular dynamics (MD) simulations. To facilitate this, DeePMD-kit has added message-passing interface (MPI) implementation for multi-device training and MD simulations in two ways, which are described below."
+    },
+    {
+      "page": 11,
+      "text": "Multi-device training is conducted with the help of Horovod, a distributed training framework. Horovod works in the data-parallel mode by equally distributing a batch of data among workers along the axis of the batch size B. During training, each worker consumes sliced input records at different offsets, and only the trainable parameter gradients are averaged with peers."
+    },
+    {
+      "page": 11,
+      "text": "This design avoids batch size and tensor shape conflicts and reduces the number of bytes that need to be communicated among processes. The mpi4py package is used to remove redundant logs."
+    },
+    {
+      "page": 11,
+      "text": "Multi-device MD simulations are implemented by utilizing the existing parallelism features of third-party MD packages. For example, a Large-scale Atomic/Molecular Massively Parallel Simulator (LAMMPS) enables parallelism across CPUs by optimizing partitioning, communication, and neighbor lists. AMBER builds a similar neighbor list in the interface to DeePMD-kit."
+    },
+    {
+      "page": 11,
+      "text": "DeePMD-kit supports local atomic environment calculation and accepts the neighbor list n(i) from other software to replace the native neighbor list calculation. In a device, the neighbors from other devices are considered “ghost” atoms that do not contribute atomic energy E_i to this device’s total potential energy E."
+    },
+    {
+      "page": 11,
+      "text": "When performing molecular dynamics (MD) simulations on CPUs and GPUs, a large majority of time and energy (e.g., more than 95%) is consumed by the DP model inference. This inference process is limited by the “memory wall” and “power wall” bottlenecks of von Neumann (vN) architecture, which means that a significant amount of time and energy (e.g., over 90%) is wasted on data transfer between the processor and memory. As a result, it is difficult to improve computational efficiency."
+    },
+    {
+      "page": 11,
+      "text": "To address these challenges, non-von Neumann molecular dynamics (NVNMD) uses a non-von Neumann (NvN) architecture chip to accelerate inference. The NvN chip contains processing and memory units that can be used to implement the DP algorithm. In the NvN chip, the hardware algorithm runs fully pipelined."
+    },
+    {
+      "page": 11,
+      "text": "The model parameters are stored in on-chip memory after being loaded from off-chip memory during the initialization process. Therefore, two components of data shuttling are avoided: (1) reading/writing the intermediate results from/to off-chip memory and (2) loading model parameters from off-chip memory during the calculation process."
+    },
+    {
+      "page": 12,
+      "text": "DeePMD-kit’s features and arguments have grown rapidly with more and more development. To address this issue, we have introduced Sphinx and Doxygen to manage and generate documentation for developers from docstrings in the code. We use the DArgs package (see Sec. III E) to automatically generate Sphinx documentation for user input arguments. The documentation is currently hosted on Read the Docs (https://docs.deepmodeling.org/projects/deepmd/)."
+    },
+    {
+      "page": 12,
+      "text": "Furthermore, we strive to make the error messages raised by DeePMD-kit clear to users. In addition, the GitHub Discussion forum allows users to ask questions and receive answers. Recently, several tutorials have been published to help new users quickly learn DeePMD-kit."
+    },
+    {
+      "page": 12,
+      "text": "As shown in Fig. 2, DeePMD-kit has dependencies on both Python and C++ libraries of TensorFlow, which can make it difficult and time-consuming for new users to build TensorFlow and DeePMD-kit from the source code. Therefore, we provide compiled binary packages that are distributed via pip, Conda (DeepModeling and conda-forge channels), Docker, and offline packages for Linux, macOS, and Windows platforms. With the help of these pre-compiled binary packages, users can install DeePMD-kit in just a few minutes. These binary packages include DeePMD-kit’s LAMMPS plugin, i-PI driver, and GROMACS patch."
+    },
+    {
+      "page": 12,
+      "text": "As LAMMPS provides a plugin mode in its latest version, DeePMD-kit’s LAMMPS plugin can be compiled without having to re-compile LAMMPS. We offer a compiled binary package that includes the C API and the header-only C++ API, making it simpler to integrate with sophisticated software, such as AMBER."
+    },
+    {
+      "page": 12,
+      "text": "DeePMD-kit offers a command line interface (CLI) for training, freezing, and testing models. In addition to CLI arguments, users must provide a JSON or YAML file with completed arguments for components listed in Sec. II. The DArgs package (see Sec. III E) parses these arguments to check if user input is correct."
+    },
+    {
+      "page": 12,
+      "text": "An example of how to use the user interface is provided in Ref. 54. Users can also use DP-GUI (see Sec. III E) to fill in arguments in an interactive web page and save them to a JSON file."
+    },
+    {
+      "page": 12,
+      "text": "DeePMD-kit provides an automatic algorithm that assists new users in deciding on several arguments. For example, the automatic batch size B determines the maximum batch size during training or inferring to fully utilize memory on a GPU card. The automatic neighbor size N_c determines the maximum number of neighbors by stating the training data to reduce model memory usage."
+    },
+    {
+      "page": 12,
+      "text": "The automatic probability determines the probability of using a system during training. These automatic arguments reduce the difficulty of learning and using the DeePMD-kit."
+    },
+    {
+      "page": 12,
+      "text": "To train and test models, users are required to provide fitting data in a specified format. DeePMD-kit supports two file formats for data input: NumPy binary files and HDF5 files. These formats are designed to offer superior performance when read by the program with parallel algorithms compared to text files."
+    },
+    {
+      "page": 12,
+      "text": "HDF5 files have the advantage of being able to store multiple arrays in a single file, making them easier to transfer between machines. The Python package “DP-Data” (see Sec. III E) can generate these files from the output of an electronic calculation package."
+    },
+    {
+      "page": 12,
+      "text": "DeePMD-kit supports most of the visualization features offered by TensorBoard, such as tracking and visualizing metrics, viewing the model graph, histograms of tensors, summaries of trainable variables, and debugging profiles."
+    },
+    {
+      "page": 12,
+      "text": "DeePMD-kit offers various APIs, including the Python, C++, C, and header-only C++ API, as well as a command-line interface (CLI), as shown in Fig. 2. These APIs are primarily used for inference by developers and high-level users in different situations. Sphinx generates the API details in the documentation."
+    },
+    {
+      "page": 12,
+      "text": "These APIs can be easily accessed by various third-party software. The Python API, for instance, is utilized by third-party Python packages, such as Atomic Simulation Environment (ASE), MAGUS, and DP-Data (see Sec. III E). The C++, C, or header-only C++ API has also been integrated into several third-party MD packages, such as LAMMPS, i-PI, GROMACS, AMBER, OpenMM, and ABACUS. Moreover, the CLI is called by various third-party workflow packages, such as DP-GEN and MLatom."
+    },
+    {
+      "page": 12,
+      "text": "While the ASE calculator, the LAMMPS plugin, the i-PI driver, and the GROMACS patch are developed within the DeePMD-kit code, others are distributed separately. By integrating these APIs into their programs, researchers can perform simulations and minimization, without being restricted by DeePMD-kit’s software features. Additionally, they can combine DP models with other potentials outside the DeePMD-kit package if necessary."
+    },
+    {
+      "page": 12,
+      "text": "Molecular dynamics, a primary application for DP models, is facilitated by several third-party packages that interface with the DeePMD-kit package, offering a wide range of supported features:"
+    },
+    {
+      "page": 12,
+      "text": "LAMMPS is seamlessly integrated with the DeePMD-kit through a dedicated plugin developed within the DeePMD-kit project. This plugin supports MPI, as discussed in Sec. III B 2, and provides essential functionalities, such as force calculations. Additionally, it enables on-the-fly computation of model deviation, as shown in Eqs. (68)–(72), during concurrent learning. The plugin can obtain atomic and frame-specific parameters in Eq. (38) from various sources, including constants, electronic temperatures calculated by LAMMPS, or any compute style from LAMMPS."
+    },
+    {
+      "page": 13,
+      "text": "The k-space part of these methods, involving the Fourier space transformation of Gaussian charge distributions to compute the Coulomb interaction [as shown in Eq. (50)], is utilized by the DPLR method to handle the long-range interaction."
+    },
+    {
+      "page": 13,
+      "text": "i-PI is integrated with the DeePMD-kit through a dedicated driver provided within the DeePMD-kit project. The driver enables the path integral molecular dynamics (PIMD) driven by the i-PI engine and is compatible with the MolSSI Driver Interface (MDI) package and a similar interface in the ASE package. However, the communication between the i-PI driver and the engine relies on UNIX-domain sockets or the network interface, which can limit performance. To overcome this limitation, developers have incorporated PIMD features into the LAMMPS package, allowing for seamless integration with the DeePMD-kit."
+    },
+    {
+      "page": 13,
+      "text": "AMBER is integrated with the DeePMD-kit package through the customized source code. The AMBER/DeePMD-kit interface allows for effective QM/MM + DPRc simulations using the DPRc model. The interface extends beyond QM/QM interactions and includes a range correction for QM/MM interactions. The DeePMD-kit package only infers the selected QM region (assigned by an AMBER mask) and its MM buffer within the cutoff radius of the QM region."
+    },
+    {
+      "page": 13,
+      "text": "Like the LAMMPS integration, this interface supports MPI, as discussed in Sec. III B 2, and allows for on-the-fly computation of model deviation during concurrent learning. The AMBER/DeePMD-kit interface also enables alchemical free energy simulations to be performed, leveraging AMBER’s GPU-accelerated free energy engine and new features for MM transformations and using indirect MM → QM/Δ-MLP methods to correct the end states to the higher level."
+    },
+    {
+      "page": 13,
+      "text": "OpenMM, a widely adopted molecular dynamics engine, integrates with the DeePMD-kit through an OpenMM plugin. This plugin enables standard molecular dynamics simulations with DP models and supports hybrid DP/MM-type simulations. In hybrid simulations, the system can be simulated with a fixed DP region or adaptively changing regions during the simulation."
+    },
+    {
+      "page": 13,
+      "text": "GROMACS is integrated with the DeePMD-kit through a patch to GROMACS. The patch enables DP/MM simulations by assigning the atom types inferred by DeePMD-kit."
+    },
+    {
+      "page": 13,
+      "text": "ABACUS supports the C and C++ interfaces provided by DeePMD-kit. In addition, ABACUS supports various molecular dynamics based on different methods, such as classical molecular dynamics using LJ pair potential and first-principles molecular dynamics based on methods such as Kohn-Sham density functional theory (KSDFT), stochastic density functional theory (SDFT), and orbital-free density functional theory (OFDFT). The possibility of combining the DeePMD-kit with these methods requires further exploration."
+    },
+    {
+      "page": 13,
+      "text": "These integrations and interfaces with existing packages offer researchers the flexibility to utilize the DeePMD-kit in conjunction with other powerful tools, enhancing the capabilities of molecular dynamics simulations."
+    },
+    {
+      "page": 13,
+      "text": "DeePMD-kit is built with an object-oriented design, and each component discussed in Sec. II corresponds to a Python class. One of the advantages of this design is the availability of a plugin system for these components. With this plugin system, developers can create and incorporate their customized components, without having to modify the DeePMD-kit package."
+    },
+    {
+      "page": 13,
+      "text": "This approach expedites the realization of their ideas. Moreover, the plugin system facilitates the addition of new components within the DeePMD-kit package itself."
+    },
+    {
+      "page": 13,
+      "text": "DeePMD-kit is a free and open-source software licensed under the LGPL-3.0 license, enabling developers to modify and incorporate DeePMD-kit into their own packages. Serving as the core, DeePMD-kit led to the formation of an open-source community named DeepModeling in 2021, which manages open-source packages for scientific computing. Since then, numerous open-source packages for scientific computing have either been created or joined the DeepModeling community, such as DP-GEN, DeePKS-kit, DMFF, ABACUS, DeePH, and DeepFlame, among others, whether directly or indirectly related to DeePMD-kit. The DeepModeling packages that are related to DeePMD-kit are listed as follows."
+    },
+    {
+      "page": 13,
+      "text": "Deep Potential GENerator (DP-GEN) is a package that implements the concurrent learning procedure and is capable of generating uniformly accurate DP models with minimal human intervention and computational cost. DP-GEN2 is the next generation of this package, built on the workflow platform Dflow."
+    },
+    {
+      "page": 13,
+      "text": "Deep Potential Thermodynamic Integration (DP-Ti) is a Python package that enables users to calculate free energy, perform thermodynamic integration, and determine pressure-temperature phase diagrams for materials with DP models."
+    },
+    {
+      "page": 13,
+      "text": "DP-Data is a Python package that helps users convert atomistic data between different formats and calculate atomistic data through electronic calculation and MLP packages. It can be used to generate training data files for DeePMD-kit and visualize structures via 3Dmol.js. The package supports a plugin system and is compatible with ASE, allowing it to support any data format without being limited by the package’s code."
+    },
+    {
+      "page": 13,
+      "text": "DP-Dispatcher is a Python package used to generate input scripts for high-performance computing (HPC) schedulers, submit them to HPC systems, and monitor their progress until completion. It was originally developed as part of the DP-GEN package, but has since become an independent package that serves other packages."
+    },
+    {
+      "page": 13,
+      "text": "DArgs is a Python package that manages and filters user input arguments. It provides a Sphinx extension to generate documentation for arguments."
+    },
+    {
+      "page": 14,
+      "text": "DP-GUI is a web-based graphical user interface (GUI) built with the Vue.js framework. It allows users to fill in arguments interactively on a web page and save them to a JSON file. DArgs is used to provide details and documentation of arguments in the GUI."
+    },
+    {
+      "page": 14,
+      "text": "This section introduces a general workflow for performing deep potential molecular dynamics using concurrent learning from scratch, as depicted in Fig. 3. The target simulation can encompass various conditions, such as temperature, pressure, and classical or path-integral dynamics, with or without enhanced sampling methods, in equilibrium or non-equilibrium states, and at different scales and time scales. It is important to note that this section does not serve as a user manual or tutorial or delve into specific systems."
+    },
+    {
+      "page": 14,
+      "text": "The initial step involves preparing the initial dataset. This dataset is typically generated by sampling from small-scale, short-time MD simulations conducted under the same conditions as target simulations. The simulation level can vary, ranging from ab initio to semi-empirical or force fields, depending on the computational cost. Subsequently, these configurations are relabeled using high-accuracy ab initio methods."
+    },
+    {
+      "page": 14,
+      "text": "Once the initial data are ready, the next step involves performing concurrent learning cycles, which are crucial for improving the accuracy of the target simulation. Each cycle comprises three steps: training, exploration, and labeling. In the training step, DeePMD-kit trains multiple models (typically four models) using the existing target data collection with short training steps. These models can be initialized from different random seeds or from the models trained in the previous iteration."
+    },
+    {
+      "page": 14,
+      "text": "In the exploration step, one of the models is employed to perform the target simulation and sample the configurational space. If the target simulation involves a non-equilibrium process, the simulation time can gradually increase with concurrent learning cycles. Configurations (or a subset of atoms within the configurations to reduce computational cost) are randomly selected from configurations that satisfy the following condition: [Eq. (74)], where ϵ_F,max was given in Sec. II C, θ_low should be set to a value higher than most of ϵ_F,max in the existing target data collection, and θ_high is typically set to a value ∼0.15 eV/Å higher than θ_low."
+    },
+    {
+      "page": 14,
+      "text": "These threshold values ensure that only configurations not yet added to the target data collection will be selected. The selected configurations are labeled using consistent ab initio methods and added to the target data collection in the labeling step, proceeding to the next iteration."
+    },
+    {
+      "page": 14,
+      "text": "If the ratio of accurate configurations (ϵ_F,max < θ_low) in a simulation converges (remains unchanged in subsequent concurrent learning cycles), it can be considered as the target simulation, and the iteration can be stopped. Such a simulation trajectory can be further analyzed."
+    },
+    {
+      "page": 14,
+      "text": "The above workflow can be executed manually or using the DP-GEN package automatically."
+    },
+    {
+      "page": 14,
+      "text": "We performed benchmarking on various potential energy models with different descriptors on multiple datasets to show the precision and performance of descriptors developed within the DeePMD-kit package. The datasets, the models, the hardware, and the results will be described and discussed in the following Secs. V A–V C."
+    },
+    {
+      "page": 14,
+      "text": "The datasets we used included water, copper (Cu), high entropy alloys (HEAs), OC2M subset in Open Catalyst 2020 (OC20), Small-Molecule/Protein Interaction Chemical Energies (SPICEs), and dipeptide subset in SPICE, as shown in Table I and listed as follows:"
+    },
+    {
+      "page": 14,
+      "text": "The water dataset contains of 140 000 configurations collected from path-integral ab initio MD simulations and classical ab initio MD simulations for liquid water and ice. Configurations were labeled using the hybrid version of Perdew–Burke–Ernzerhof (PBE0)+ Tkatchenko–Scheffler (TS) functional and projector augmented-wave (PAW) method. The energy cutoff was set to 115 Ry (1565 eV)."
+    },
+    {
+      "page": 14,
+      "text": "The copper dataset consists of 15 366 configurations in Face Centered Cubic (FCC), Hexagonal Close Packed (HCP), and Body Centered Cubic (BCC) crystal. MD simulations sampled the configurations across a temperature range of 50–2579 K and a pressure range of 1–5 × 10^4 Bar. The concurrent learning scheme was employed to select the critical configurations that improved the accuracy of an ensemble of models used to estimate the model prediction error. The Perdew–Burke–Ernzerhof (PBE) functional and PAW method were used with an energy cutoff of 650 eV."
+    },
+    {
+      "page": 14,
+      "text": "The High Entropy Alloy (HEA) dataset comprises six elements: Ta, Nb, W, Mo, V, and Al."
+    },
+    {
+      "page": 15,
+      "text": "The concentrations of Ta, Nb, W, Mo, and V encompass the entire composition space, while Al is considered an additive, with its maximum quantity being less than six. MD simulations sampled the configurations across a temperature range of 50–388.1 K and a pressure range of 1–5 × 10^4 bars. The concurrent learning scheme was employed to select the critical configurations that improved the accuracy of an ensemble of models used to estimate the model prediction error."
+    },
+    {
+      "page": 15,
+      "text": "The dataset comprises 8160 configurations labeled by the density functional theory with PBE approximation of the exchange and correlation. The PAW method was used with an energy cutoff of 1200 eV and a k-space sampling grid size of 0.12 Å^−1."
+    },
+    {
+      "page": 15,
+      "text": "The OC2M subset in the Open Catalyst 2020 (OC20) dataset takes 2 × 10^6 configurations from the OC20 dataset and includes 57 elements. OC20 consists of 1 281 040 configurations across a wide swath of materials, surfaces, and adsorbates and is labeled by the revised PBE functional under the periodic boundary condition. The PAW method was employed with an energy cutoff of 350 eV."
+    },
+    {
+      "page": 15,
+      "text": "The Small-Molecule/Protein Interaction Chemical Energies (SPICE) dataset is a drug-like dataset that includes various subsets: dipeptides, solvated amino acids, PubChem molecules, DES370K dimers, DES370K monomers, and ion pairs. The dataset is composed of 1 132 808 non-period configurations labeled at the ωB97M-D3BJ/def2-TZVPPD level. It consists of 15 elements and contains charged configurations. We adopted the same method as described in Ref. 104 to consider each unique combination of element and formal charge as a different atom type."
+    },
+    {
+      "page": 15,
+      "text": "The dipeptide subset in SPICE comprises all possible dipeptides formed by the 20 natural amino acids and their common protonation variants. This subset contains 33 850 configurations with elements, including H, C, N, O, and S, corresponding to the amino acids."
+    },
+    {
+      "page": 15,
+      "text": "The above datasets are representative as they contain liquids, solids, and gases, configurations in both periodic and non-periodic boundary conditions, configurations spanning a wide range of temperatures and pressures, and ions and drug-like molecules in different protonation states. The study of all these systems is essential in the field of chemical physics."
+    },
+    {
+      "page": 15,
+      "text": "We split all the datasets into a training set containing 95% of the data and a validation set containing the remaining 5% of the data."
+    },
+    {
+      "page": 15,
+      "text": "We compared various descriptors, including the local frame (loc_frame), two-body embedding full-information DeepPot-SE (se_e2_a), a hybrid descriptor with two-body embedding full- and radial-information DeepPot-SE (se_e2_a+se_e2_r), a hybrid descriptor with two-body embedding full-information and three-body embedding DeepPot-SE (se_e2_a+se_e3), and an attention-based descriptor (se_atten). In all models, we set r_s to 0.5 Å, M_< to 16, and L_a to 2, if applicable. We used (25, 50, 100) neurons for two-body embedding networks N_(e,2), (2, 4, 8) neurons for three-body embedding networks N_(e,3), and (240, 240, 240, 1) neurons for fitting networks F_0."
+    },
+    {
+      "page": 15,
+      "text": "In the full-information part (se_e2_a) of the hybrid descriptor with two-body embedding full-information and radius-information DeepPot-SE (se_e2_a+se_e2_r) and the two-body embedding part (se_e2_a) of the hybrid descriptor with two-body full-information and three-body DeepPot-SE (se_e2_a+se_e3), we set r_c to 4 Å. For the OC2M system, we set r_c to 9 Å, while under other situations, we set r_c to 6 Å."
+    },
+    {
+      "page": 15,
+      "text": "We trained each model for a fixed number of steps (1 000 000 for water, Cu, and dipeptides, 16 000 000 for HEA, and 10 000 000 for OC2M and SPICE) using neural networks in double floating precision (FP64) and single floating precision (FP32) separately. We used the LAMMPS package to perform MD simulations for water, Cu, and HEA with as many atoms as possible. We compared the performance of compressed models with that of the original model where applicable. The platforms used to benchmark performance included 128-core AMD EPYC 7742, NVIDIA GeForce RTX 3080 Ti (12 GB), NVIDIA Tesla V100 (40 GB), NVIDIA Tesla A100 (80 GB), AMD Instinct MI250, and Xilinx Virtex Ultrascale + VU9P FPGA for NVNMD only."
+    },
+    {
+      "page": 16,
+      "text": "The model compression feature for se_atten is under development."
+    },
+    {
+      "page": 16,
+      "text": "It is important to note that these models are designed for the purpose of comparing different descriptors and floating-point number precisions supported by the package under the same conditions, with the aim of recommending the best model to use. However, it should be emphasized that the number of training steps is limited, and hyperparameters, such as the number of neurons in neural networks, are not tuned for any specific system. Therefore, it is not advisable to utilize these models for production purposes, and it would be meaningless to compare them with the well-established models reported in other references, Refs. 9, 51, 107, and 104."
+    },
+    {
+      "page": 16,
+      "text": "Furthermore, it is not recommended to compare these models with models produced by other packages, as it can be challenging to establish a fair comparison. For instance, ensuring that hyperparameters in different models are precisely the same or making all models consume the same computational resources across different packages is not straightforward."
+    },
+    {
+      "page": 16,
+      "text": "We present the validation errors of different models in Table II, the training and MD performance on various platforms in Tables III and IV, as well as the maximum number of atoms that a platform can simulate in Table V. None of the models outperforms the others in terms of accuracy for all datasets. The non-smooth local frame descriptor achieves the best accuracy for the water system, with an energy RMSE of 0.689 meV/atom and a force RMSE of 39.2 meV/Å. Moreover, this model exhibits the fastest computing performance among all models on CPUs, although it has not yet been implemented on GPUs, as shown in Appendix B."
+    },
+    {
+      "page": 16,
+      "text": "The local frame descriptor, despite having higher accuracy in some cases, has limitations that hinder its widespread applicability. One such limitation is that it is not smooth. Additionally, this descriptor does not perform well for the copper system, which was collected over a wide range of temperatures and pressures. Another limitation is that it requires all systems to have similar chemical species to build the local frame, which makes it challenging to apply in datasets, such as HEA, OC2M, dipeptides, and SPICE."
+    },
+    {
+      "page": 16,
+      "text": "On the other hand, the DeepPot-SE descriptor offers greater generalization in terms of both accuracy and performance. The compressed models are 1–10× faster than the original for training and inference, and the NVNMD is 50–100× faster than the regular MD, both of which demonstrate impressive computational performance. It is expected that the MD performance of the uncompressed water se_e2_a FP64 model (8.25 µs/step/atom on a single V100 card) is close to the MD performance reported in Ref. 41 (8.19 µs/step/atom per V100 card), and the MD performance of the compressed model (1.94 µs/step/atom) is about 3× faster in this case. In addition, the compressed model can simulate 6× atoms in a single card compared to the uncompressed model."
+    },
+    {
+      "page": 16,
+      "text": "The three-body embedding descriptor theoretically contains more information than the two-body embedding descriptor and is expected to be more accurate but slower. While this is true for the water and copper systems, the expected order of accuracy is not clearly observed for the HEA and dipeptides datasets. Further research is required to determine the reason for this discrepancy, but it is likely due to the loss not converging within the same training steps when more chemical species result in more trainable parameters. Furthermore, the performance on these two datasets slows down as there are more neural networks."
+    },
+    {
+      "page": 17,
+      "text": "The attention-based models with the type embedding exhibit better accuracy for the HEA system and equivalent accuracy for the dipeptide system. These models also have the advantage of faster training on GPUs, with equivalent accuracy for these two systems, by reducing the number of neural networks. However, this advantage is not observed on CPUs or MD simulations, as attention layers are computationally expensive, which calls for future improvements."
+    },
+    {
+      "page": 17,
+      "text": "Furthermore, when there are many chemical species, the attention-based descriptor requires less CPU or GPU memory than other models since it has fewer neural networks. This feature makes it possible to apply to the OC2M dataset with over 60 species and the SPICE dataset with about 20 species."
+    },
+    {
+      "page": 17,
+      "text": "It is noteworthy that in nearly all systems, FP32 is 0.5 to 2× faster than FP64 and demonstrates similar validation errors. In this case, since we only apply FP32 into neural networks but keep precision in other components, the model precision is also well-known as “mixed precision.” This result is consistent with the fact that mixed precision has been widely adopted in other packages. Therefore, FP32 should be widely adopted in most applications. Moreover, FP32 enables high performance on hardware with poor FP64 performance, such as consumer GPUs or CPUs."
+    },
+    {
+      "page": 18,
+      "text": "DeePMD-kit is a powerful and versatile community-developed open-source software package for molecular dynamics (MD) simulations using machine learning potentials (MLPs). Its excellent performance, usability, and extensibility have made it a popular choice for researchers in various fields. DeePMD-kit is licensed under the LGPL-3.0 license, which allows anyone to use, modify, and extend the software freely."
+    },
+    {
+      "page": 18,
+      "text": "Thanks to its well-designed code architecture, DeePMD-kit is highly customizable and can be easily extended in various aspects. The models are organized as Python modules in an object-oriented design and saved into the computing graphs, making it easier to add new models."
+    },
+    {
+      "page": 19,
+      "text": "The package also has rich and flexible APIs, making it easier to integrate with other molecular simulation packages. DeePMD-kit is open to contributions from researchers in computational science, and we hope that the community will continue to develop and enhance its features in the future."
+    }
+  ]
+}

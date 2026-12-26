@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="写综述时，逐句对照论文，定位原文，修改结论并导出核对记录。" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; connect-src 'self' https://ai-gateway.kilo.ai; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>引文核对 · Citework</title>
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <div class="brand"><img alt="" width="33" height="33" src="icon.svg" />引文核对</div>
+        <span class="rule"></span>
+        <div class="switch">
+          <select aria-label="切换草稿和论文" id="project">
+            <option value="sleep">睡眠与绩点</option>
+            <option value="materials">DeePMD-kit v2</option></select
+          ><i data-icon="down"></i>
+        </div>
+        <div class="push"></div>
+        <button id="newDoc" class="sub"><i data-icon="plus"></i>新建核对</button>
+        <div class="menu-wrap">
+          <button id="export" class="dark" aria-expanded="false">
+            <i data-icon="download"></i>导出<i data-icon="down"></i>
+          </button>
+          <div id="exports" hidden class="menu">
+            <button id="copy"><i data-icon="copy"></i>复制正文</button>
+            <button id="saveText"><i data-icon="document"></i>下载正文 .txt</button>
+            <button id="saveReport"><i data-icon="notes"></i>核对记录 .md</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="desk" aria-label="引文核对工作台">
+        <article>
+          <div class="strip">
+            <span class="striptitle"><i data-icon="pencil"></i>综述草稿</span>
+            <span id="stored" class="quiet"></span>
+            <div class="push"></div>
+            <button id="undo" class="flat" disabled title="撤销修改"><i data-icon="undo"></i>撤销</button>
+            <button id="reset" class="flat" title="恢复示例"><i data-icon="reset"></i>恢复示例</button>
+          </div>
+          <div class="editor">
+            <input
+              id="title"
+              type="text"
+              aria-label="编辑草稿标题"
+              maxlength="98"
+              value="睡眠规律性与学业表现"
+              placeholder="未命名草稿"
+            />
+            <div class="inputbox">
+              <div id="paint" aria-hidden="true"></div>
+              <textarea
+                id="draft"
+                aria-label="综述正文，可直接改写"
+                spellcheck="false"
+                placeholder="粘贴或输入你要核对的结论…"
+                rows="4"
+                maxlength="12000"
+              ></textarea>
+            </div>
+            <div class="controls">
+              <button class="primary" id="check"><i data-icon="inspect"></i><span>核对全文</span></button>
+              <button class="quiet-act" id="one">只核对本句</button
+              ><span id="hint" class="small">点击句子看依据，可直接改写</span>
+            </div>
+            <div id="progress" hidden>
+              <div class="summary">
+                <strong id="progressLabel"></strong
+                ><button class="flat" id="nextIssue">下一个待处理<i data-icon="next"></i></button>
+              </div>
+              <div id="sentenceNav" aria-label="逐句选择"></div>
+            </div>
+            <div id="info" class="small" role="status"></div>
+          </div>
+        </article>
+        <aside aria-label="原文对照">
+          <div class="strip">
+            <span class="striptitle"><i data-icon="book"></i>原文对照</span>
+            <div class="push"></div>
+            <button class="flat" id="change"><i data-icon="swap"></i>更换文献</button>
+          </div>
+          <div class="reader">
+            <div id="paperBlock">
+              <div class="docline">
+                <span id="cite" class="cite">[1]</span><span id="meta"></span>
+                <div class="push"></div>
+                <button class="flat" id="reconnect" hidden>重新关联 PDF</button>
+                <input type="file" id="reopen" accept="application/pdf,.pdf" hidden />
+                <a id="full" target="_blank" rel="noopener noreferrer"
+                  >全文 PDF<i data-icon="external"></i
+                ></a>
+              </div>
+              <a class="papername" target="_blank" rel="noopener noreferrer" id="paperTitle"></a>
+            </div>
+            <div class="manualbar">
+              <button class="flat" id="manual"><i data-icon="inspect"></i>查找并手选依据</button>
+            </div>
+            <div id="live" aria-live="polite"></div>
+            <div id="evidence"></div>
+            <section id="revise" hidden>
+              <div class="mini">建议改写</div>
+              <p id="proposal"></p>
+              <div class="actions">
+                <button class="primary" id="apply">替换本句</button>
+                <button class="flat" id="keep">保留原句</button>
+              </div>
+            </section>
+            <div id="under" hidden></div>
+            <button id="backDraft" class="flat"><i data-icon="pencil"></i>回到正文</button>
+          </div>
+        </aside>
+      </section>
+      <footer>
+        <span id="total"></span
+        ><button id="about"><i data-icon="info"></i><span id="cloud">在线核对与隐私</span></button>
+      </footer>
+    </main>
+    <dialog id="create" aria-labelledby="createName">
+      <form id="import" novalidate>
+        <div class="modalhead">
+          <h2 id="createName">新建核对</h2>
+          <button type="button" class="close" aria-label="关闭"><i data-icon="x"></i></button>
+        </div>
+        <div class="modalbody">
+          <div id="newPart">
+            <label for="docName">草稿标题</label
+            ><input id="docName" placeholder="未命名草稿" maxlength="90" />
+            <label for="manuscript">待核对的正文</label
+            ><textarea
+              id="manuscript"
+              rows="4"
+              maxlength="12000"
+              placeholder="粘贴综述段落，保留原来的引文标号"
+            ></textarea>
+          </div>
+          <div class="labelrow">
+            <label for="source">参考文献</label>
+            <label class="num">引文编号<input id="num" type="number" min="1" max="999" value="1" /></label>
+          </div>
+          <select id="source">
+            <option value="own">粘贴原文或导入 PDF</option>
+            <option value="sleep">Phillips 等 · 睡眠与绩点</option>
+            <option value="materials">Zeng 等 · DeePMD-kit v2</option>
+          </select>
+          <div id="own">
+            <input id="sourceName" aria-label="论文题名" maxlength="250" placeholder="论文题名（选填）" />
+            <textarea
+              id="sourceText"
+              rows="5"
+              placeholder="粘贴相关的方法、结果和讨论，段落之间留空行…"
+              aria-label="论文原文"
+            ></textarea>
+            <div class="labelrow">
+              <button id="pick" type="button" class="quiet-act"><i data-icon="upload"></i>导入 PDF</button
+              ><input type="file" id="pdf" accept="application/pdf,.pdf" hidden /><span
+                id="fileState"
+                class="small"
+                >可选，需可复制文本的 PDF</span
+              >
+            </div>
+          </div>
+          <p class="small">
+            一次核对一篇文献，每批最多 12 句。点击核对后，所选正文和原文文本将发送到 Kilo
+            及其模型供应商，内容可能被记录或用于模型改进。仅使用公开材料，勿提交个人信息或保密内容。
+          </p>
+          <p id="importError" role="alert"></p>
+        </div>
+        <div class="modalend">
+          <button type="button" class="flat close">取消</button
+          ><button class="primary" id="open" type="submit">进入工作台</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="help">
+      <div class="modalhead">
+        <h2>核对方法与隐私</h2>
+        <button class="close" aria-label="关闭"><i data-icon="x"></i></button>
+      </div>
+      <div class="modalbody prose">
+        <p>
+          每次核对当前一篇文献。先写下自己的结论，点「核对全文」或在句中按 Ctrl +
+          Enter。点击已核对的句子会在右侧显示原文。手动修改和采纳建议后可以重新核对，再导出正文或记录。全文核对保留已有的人工判断和选择保留的原句，单句重查则会更新判断。
+        </p>
+        <p id="how"></p>
+        <p>
+          公开示例首次点句子会核对整段。自有文献只在主动核对时发送。浏览器提取 PDF
+          文本，原始文件保留在本机。Kilo
+          及上游供应商会收到待核对的文字、文献题名和原文文本，可能记录或使用这些内容改进模型。只使用公开测试资料，不要提交个人信息、未公开论文、受限文件或保密数据。<a
+            href="https://kilo.ai/privacy"
+            target="_blank"
+            rel="noreferrer"
+            >查看隐私说明</a
+          >。草稿和记录保存在此浏览器，可在此处清除。
+        </p>
+        <p>
+          证据按原文编号提取。PDF
+          解析可能漏掉图表、上下标、公式和跨页内容。模型可能误判，建议对照原页确认。多篇引文需分别核对。
+        </p>
+        <p>
+          内置文献来自
+          <a href="https://doi.org/10.1038/s41598-017-03171-4" target="_blank" rel="noreferrer"
+            >Phillips 等（2017）</a
+          >
+          和
+          <a href="https://doi.org/10.1063/5.0155600" target="_blank" rel="noreferrer">Zeng 等（2023）</a>。原
+          PDF 保留，摘录按页整理并高亮，部分公式、图表和参考文献省略。采用
+          <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by/4.0/"
+            >CC BY 4.0</a
+          >
+          许可，另有标注的内容除外。
+        </p>
+        <button class="flat" id="clear">清除本机全部草稿与记录</button>
+      </div>
+    </dialog>
+    <dialog id="manualDialog">
+      <div class="modalhead">
+        <h2>手动核对本句</h2>
+        <button class="close" aria-label="关闭"><i data-icon="x"></i></button>
+      </div>
+      <div class="modalbody">
+        <p id="manualClaim"></p>
+        <label for="filter">在原文中找依据</label
+        ><input id="filter" placeholder="输入原文关键词或数字，如 GPA" />
+        <div id="choices"></div>
+        <label for="judgment">我的判断</label>
+        <select id="judgment">
+          <option value="ok">原文支持</option>
+          <option value="issue">原文不支持</option>
+          <option value="unknown">需复核</option>
+        </select>
+        <label for="memo">核对备注（选填）</label
+        ><input id="memo" maxlength="240" placeholder="记录样本范围或其他限制" />
+      </div>
+      <div class="modalend">
+        <span class="small" id="pickCount"></span>
+        <div class="push"></div>
+        <button class="flat close">取消</button><button class="primary" id="confirmEvidence">保存判断</button>
+      </div>
+    </dialog>
+    <dialog id="confirm">
+      <div class="modalhead"><h2 id="question"></h2></div>
+      <div class="modalend">
+        <button class="flat close">取消</button><button id="confirmAction" class="primary">确认</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
