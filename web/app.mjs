@@ -40,23 +40,11 @@ function icon(name, node = el('i')) {
   return node;
 }
 document.querySelectorAll('[data-icon]').forEach((n) => icon(n.dataset.icon, n));
-const seeds = {
-  sleep: {
-    title: '睡眠规律性与学业表现',
-    source: 'sleep',
-    number: 1,
-    draft: '在这组本科生中，作息越规律，平均绩点往往越高[1]。\n因此，固定睡觉和起床时间能提高学生的绩点[1]。',
-    preview: 65,
-  },
-  materials: {
-    title: '不同硬件上的模型训练速度',
-    source: 'materials',
-    number: 1,
-    draft:
-      '在这次基准测试中，带类型嵌入的注意力模型在 GPU 上训练更快[1]。\n这种训练速度优势在 CPU 上也成立[1]。',
-    preview: 153,
-  },
-};
+import { seeds } from './examples.mjs';
+import { records } from './records.mjs';
+let selectedPart = 'risk',
+  pinned = 0,
+  visibleEvidence = null;
 const labels = { ok: '原文支持', issue: '原文不支持', unknown: '需复核', pending: '未核对' };
 const short = { ok: '支持', issue: '不支持', unknown: '需复核', pending: '未核对' };
 const draft = $('draft'),
@@ -79,6 +67,7 @@ let doc,
   loading = 0,
   error = '';
 const map = new Map();
+const undoByDoc = new Map();
 function notify(t) {
   $('toast').textContent = t;
   $('toast').hidden = false;
@@ -186,7 +175,24 @@ function paint() {
   const layer = $('paint');
   layer.replaceChildren();
   items.forEach((s, i) => {
-    layer.append(doc.draft.slice(offset, s.from), el('span', state(s) + (i === at ? ' active' : ''), s.text));
+    layer.append(doc.draft.slice(offset, s.from));
+    const r = s.result,
+      chosen = i === at;
+    const row = el('span', 'row' + (chosen ? ' current' : ''));
+    if (r?.risk && !s.partial) {
+      const spans = [{ ...r.risk, k: 'issue', on: selectedPart !== 'valid' }];
+      if (r.valid) spans.push({ ...r.valid, k: 'ok', on: selectedPart === 'valid' });
+      let start = 0;
+      for (const x of spans.sort((a, b) => a.from - b.from)) {
+        row.append(
+          s.text.slice(start, x.from),
+          el('span', x.k + (chosen && x.on ? ' active' : ''), s.text.slice(x.from, x.to)),
+        );
+        start = x.to;
+      }
+      row.append(s.text.slice(start));
+    } else row.append(el('span', state(s) + (chosen ? ' active' : ''), s.text));
+    layer.append(row);
     offset = s.to;
   });
   layer.append(doc.draft.slice(offset));
@@ -203,7 +209,17 @@ function snapshot() {
   if (undoList.length > 40) undoList.shift();
 }
 function history(kind, before, after, r) {
-  doc.history.push({ kind, before, after, note: r?.note || '', ids: r?.ids || [] });
+  doc.history.push({
+    kind,
+    before,
+    after,
+    note: r?.note || '',
+    ids: r?.ids || [],
+    risk: r?.risk?.text,
+    valid: r?.valid?.text,
+    proof: r?.proof,
+    scope: r?.scope,
+  });
 }
 function stopEdit() {
   if (!editSession) return;
@@ -235,28 +251,70 @@ function ref() {
   $('full').hidden = !sourceUrl;
   if (sourceUrl) $('full').href = sourceUrl;
 }
-function quote(p, preview = false, container = $('evidence')) {
-  if (!p) return;
-  const loc = el('div', 'loc');
-  const name = p.page ? '第 ' + p.page + ' 页' : '第 ' + p.paragraph + ' 段';
-  loc.append(el('span', '', (preview ? '原文节选' : '原文依据') + ' · ' + name));
-  if (sourceUrl) loc.append(link(sourceUrl + '#page=' + p.page, '查看原页'));
-  const box = el('div', 'quotation'),
-    q = el('blockquote');
-  let lines = p.context;
-  const idx = p.offset;
-  if (lines.join(' ').length <= 595) {
-    lines.forEach((s, i) => {
-      if (i) q.append(' ');
-      q.append(!preview && i === idx ? el('mark', '', s) : s);
-    });
-  } else {
-    q.append(preview ? p.text : el('mark', '', p.text));
-    const more = el('details');
-    more.append(el('summary', '', '查看上下文'), el('p', 'caption', lines.join(' ')));
-    box.append(more);
+async function openPage(p) {
+  try {
+    const url = sourceUrl,
+      title = paper.title;
+    const { openReader } = await import('./reader.mjs');
+    await openReader({ url, title, page: p.page, text: p.text, tableRow: p.table?.hw });
+  } catch {
+    notify('原页预览加载失败，可用全文 PDF 对照。');
   }
-  box.prepend(q);
+}
+function quote(p, preview = false, container = $('evidence'), limit = false) {
+  if (!p) return;
+  const loc = el('div', 'loc'),
+    label = p.table ? '表 III · HEA' : preview ? '原文节选' : limit ? '证据边界' : '原文依据';
+  const position = p.page ? '第 ' + p.page + ' 页' : '第 ' + p.paragraph + ' 段';
+  loc.append(el('span', '', label + ' · ' + position));
+  if (sourceUrl && p.page) {
+    const view = el('button', 'flat viewpage', p.table ? '查看两格 FP64' : '查看原页');
+    view.prepend(icon('book'));
+    view.onclick = () => openPage(p);
+    loc.append(view);
+  }
+  const box = el('div', 'quotation' + (limit ? ' limit' : ''));
+  if (p.table) {
+    const table = el('table', 'bench'),
+      head = el('thead'),
+      hr = el('tr'),
+      body = el('tbody');
+    for (const label of ['设备', 'se_e2_a', 'se_atten']) hr.append(el('th', '', label));
+    head.append(hr);
+    for (const row of passages.filter((x) => x.table)) {
+      const { hw, a, b } = row.table,
+        tr = el('tr', row.id === p.id ? 'selected' : '');
+      const name = el('button', 'row-name', hw);
+      name.title = '在原表中定位这两格';
+      name.onclick = () => openPage(row);
+      const label = el('th');
+      label.append(name);
+      tr.append(label, el('td', '', a), el('td', '', b));
+      body.append(tr);
+    }
+    table.append(head, body);
+    box.append(
+      el('p', 'caption', 'FP64 训练耗时 · 毫秒 / 步，越低越快'),
+      table,
+      el('p', 'tablenote', '节选自表 III，未压缩模型。EPYC 使用 128 个核心。'),
+    );
+  } else {
+    const q = el('blockquote'),
+      lines = p.context,
+      idx = p.offset;
+    if (lines.join(' ').length <= 560) {
+      lines.forEach((line, i) => {
+        if (i) q.append(' ');
+        q.append(!preview && i === idx ? el('mark', '', line) : line);
+      });
+    } else {
+      q.append(preview ? p.text : el('mark', '', p.text));
+      const more = el('details');
+      more.append(el('summary', '', '查看上下文'), el('p', 'caption', lines.join(' ')));
+      box.append(more);
+    }
+    box.prepend(q);
+  }
   container.append(loc, box);
   if (p.caution) {
     const hint = el('p', 'caption', p.caution.message + ' ');
@@ -264,9 +322,59 @@ function quote(p, preview = false, container = $('evidence')) {
     container.append(hint);
   }
 }
+function copySource(p) {
+  const ref = [
+    paper.authors,
+    paper.year,
+    paper.title,
+    p.page ? 'p. ' + p.page : '第 ' + p.paragraph + ' 段',
+    paper.doi ? 'https://doi.org/' + paper.doi : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return p.text + '\n' + ref;
+}
+$('copyQuote').onclick = async () => {
+  if (!visibleEvidence) return;
+  try {
+    await navigator.clipboard.writeText(copySource(visibleEvidence));
+    notify('已复制原文和出处');
+  } catch {
+    notify('无法访问剪贴板，请选中原文复制。');
+  }
+};
+$('pin').onclick = () => {
+  if (pinned) {
+    pinned = 0;
+    draw();
+    notify('已恢复整篇文献核对');
+    return;
+  }
+  if (!visibleEvidence) return;
+  pinned = visibleEvidence.paragraph;
+  draw();
+  notify('已锁定。解除前只用该段核对当前句。');
+};
+function reveal(p, preview = false, limit = false) {
+  visibleEvidence = p;
+  $('copyQuote').hidden = !p;
+  $('pin').hidden = (!p || !!p.table) && !pinned;
+  $('pin').textContent = pinned ? '解除段落锁定' : '锁定本段';
+  $('pin').title = '锁定后只把该段作为证据核对当前句';
+  if (p) quote(p, preview, $('evidence'), limit);
+}
+function pinnedPassage() {
+  return pinned ? passages.find((p) => p.paragraph === pinned) : null;
+}
 function revised(s) {
   const fix = s?.result?.fix;
   if (!fix || s.partial || s.kept || s.result.state !== 'issue') return '';
+  if (s.result.patch && s.result.risk) {
+    const { from, to, text } = s.result.risk;
+    if (s.text.slice(from, to) !== text || fix !== s.text.slice(0, from) + s.result.patch + s.text.slice(to))
+      return '';
+    return fix;
+  }
   const citation = s.text.match(
     /(?:\s*[\[［]\s*\d+\s*[\]］]|\s*[（(][^（）()\n]*(?:19|20)\d{2}\s*[)）])(?=[。.!?！？]?[”’」』]?$)/,
   );
@@ -280,7 +388,7 @@ function revised(s) {
 }
 function revealSentence() {
   const box = draft.parentElement,
-    line = $('paint').querySelector('.active');
+    line = $('paint').querySelector('.current');
   if (!line) return;
   const delta = line.getBoundingClientRect().top - box.getBoundingClientRect().top;
   if (delta < 0 || delta + line.getBoundingClientRect().height > box.clientHeight)
@@ -291,6 +399,7 @@ function revealSentence() {
 function focusAt(i) {
   if (!items[i]) return;
   at = i;
+  selectedPart = 'risk';
   error = '';
   draw();
   draft.setSelectionRange(items[i].from, items[i].from);
@@ -301,7 +410,24 @@ function isSample() {
   return seeds[active] && doc.draft === seeds[active].draft && doc.source === seeds[active].source;
 }
 function draw() {
+  if (!items[at]?.result?.valid) selectedPart = 'risk';
   paint();
+  const desktop = window.matchMedia('(min-width:961px)').matches;
+  const target = desktop ? $('toolsLeft') : $('toolsRight');
+  if ($('editing').parentElement !== target) target.append($('editing'));
+  $('demoTabs').hidden = !seeds[active] || !!select.querySelector('option[value^="draft-"]');
+  $('switch').classList.toggle('minimal', !$('demoTabs').hidden);
+  for (const button of $('demoTabs').children)
+    button.setAttribute('aria-pressed', String(button.dataset.demo === active));
+  $('jumpEvidence').hidden = true;
+  $('facets').hidden = true;
+  $('facets').replaceChildren();
+  $('trail').hidden = true;
+  visibleEvidence = null;
+  $('copyQuote').hidden = true;
+  $('pin').hidden = !pinned;
+  $('pin').textContent = pinned ? '解除段落锁定' : '锁定本段';
+  $('pin').disabled = !!busy;
   $('manual').disabled = !items[at] || items[at].other || !!busy;
   $('cloud').textContent = doc.model
     ? 'Kilo · ' + doc.model.split('/').at(-1).slice(0, 36) + ' · 使用与隐私'
@@ -312,18 +438,41 @@ function draw() {
     r = current?.result;
   $('undo').disabled = !undoList.length;
   $('reset').hidden = !seeds[active];
-  $('reset').disabled = !!isSample() && !checked && !doc.history.length;
+  $('reset').disabled =
+    !!isSample() &&
+    items.every((s) => s.result?.archived) &&
+    !doc.history.length &&
+    doc.title === seeds[active].title;
   $('check').disabled = !items.length;
-  $('one').hidden = (isSample() && !items[at]?.result?.manual) || items.length <= 1 || !!busy;
+  const complete = checked === items.length && checked;
+
+  $('one').hidden = !!pinned || items.length <= 1 || !!busy || (isSample() && !current?.result?.manual);
+  $('one').textContent = '只核对本句';
   $('check').querySelector('span').textContent = busy
     ? '停止核对'
-    : checked === items.length && checked
-      ? items.length > MAX_CLAIMS
-        ? '重查本句'
-        : '重新核对'
-      : items.length > MAX_CLAIMS
-        ? '核对下一批'
-        : '核对全文';
+    : pinned
+      ? '用锁定段落核对本句'
+      : complete
+        ? items.length > MAX_CLAIMS
+          ? '重查本句'
+          : '在线重新核对'
+        : items.length > MAX_CLAIMS
+          ? '核对下一批'
+          : '在线核对';
+  $('mode').textContent = pinned
+    ? '已锁定第 ' + (pinnedPassage()?.page ? pinnedPassage().page + ' 页选段' : pinned + ' 段')
+    : r?.archived
+      ? '示例核对记录'
+      : checked
+        ? '已核对 ' + checked + ' / ' + items.length + ' 句'
+        : '待核对';
+  $('tip').textContent = busy
+    ? '核对中…'
+    : isSample()
+      ? '点句子看依据，也可直接改写'
+      : desktop
+        ? 'Ctrl + Enter 核对本句'
+        : '点正文直接改写';
   $('total').textContent =
     items.length +
     ' 句  ·  ' +
@@ -335,8 +484,9 @@ function draw() {
   $('info').textContent =
     error ||
     (!isSample() ? '点击核对会将正文和原文发送至 Kilo 及模型供应商。限公开资料，内容可能用于训练。' : '');
-  $('hint').hidden = !!checked || !!busy || !isSample();
-  $('progress').hidden = !checked;
+  $('hint').hidden = true;
+  $('progress').hidden = !checked || items.length === 1;
+  $('progress').classList.toggle('compact', items.length <= 3);
   $('progressLabel').textContent =
     '已核对 ' +
     checked +
@@ -368,25 +518,84 @@ function draw() {
     const msg = el('div', 'status loading');
     msg.append(icon('inspect'), '正在对照论文原文…');
     live.append(msg, el('p', 'caption', '修改正文会停止本次核对。'));
+    if (pinned) reveal(pinnedPassage(), true);
+    else if (r?.ids?.length) quote(passages[r.ids[0] - 1], true);
     return;
   }
   if (!r) {
-    const target = passages.find((p) => p.paragraph === (seeds[doc.source]?.preview || 1)) || passages[0];
+    const prior =
+      (editSession && editSession.index === at ? editSession.r : null) ||
+      doc.history.findLast((h) => h.after === current?.text && h.before !== h.after);
+    const oldEvidence = prior?.ids?.length ? passages[prior.ids[0] - 1] : null;
+    const target =
+      pinnedPassage() ||
+      passages.find((p) => p.paragraph === (seeds[doc.source]?.preview || 1)) ||
+      passages[0];
     if (error) live.append(el('p', 'reason', '本次核对未完成，请重试。'));
     if (!isSample())
       live.append(
-        el('p', 'caption', current ? '本句尚未核对。按 Ctrl + Enter 核对本句。' : '填写正文后开始核对。'),
+        el(
+          'p',
+          'caption',
+          current
+            ? oldEvidence
+              ? '新句尚未核对，修改前的依据仍可查阅。'
+              : '本句尚未核对。'
+            : '填写正文后开始核对。',
+        ),
       );
-    if (!error && !r) quote(target, true);
+    if (pinned) reveal(target, true);
+    else if (oldEvidence) {
+      reveal(oldEvidence, true);
+      $('evidence').querySelector('.loc span').textContent =
+        '修改前依据 · ' +
+        (oldEvidence.page ? '第 ' + oldEvidence.page + ' 页' : '第 ' + oldEvidence.paragraph + ' 段');
+      $('jumpEvidence').hidden = false;
+      $('jumpEvidence').textContent = '查看修改前的依据';
+    } else if (isSample()) reveal(target, true);
+    else if (current) live.append(el('p', 'caption', '也可在原文中查找并手选依据。'));
+    showChange(current);
     return;
   }
-  const kind = state(current),
-    status = el('div', 'status ' + kind);
-  status.append(
-    icon(kind),
-    r.manual ? '人工核对 · ' + labels[kind] : current.partial ? '引文范围需复核' : labels[kind],
-  );
+  const goodPart = !!r.valid && selectedPart === 'valid' && !current.partial;
+  const kind = goodPart ? 'ok' : state(current);
+  const status = el('div', 'status ' + kind);
+  const verdict = r.manual
+    ? '人工核对 · ' + labels[kind]
+    : current.partial
+      ? '引文范围需复核'
+      : goodPart
+        ? '这一部分有依据'
+        : r.kind === 'overreach'
+          ? '原文不支持这一推断'
+          : r.kind === 'conflict'
+            ? '与原文不符'
+            : r.kind === 'missing'
+              ? '未找到直接依据'
+              : labels[kind];
+  status.append(icon(kind), verdict);
   live.append(status);
+  if (r.audited) live.append(el('p', 'scope', '两次模型核对结果一致，仍请核实原文。'));
+  if (r.scope) {
+    const page = paper.sections[r.scope - 1]?.page;
+    live.append(el('p', 'scope', page ? '仅依据第 ' + page + ' 页的选段核对' : '仅依据第 ' + r.scope + ' 段核对'));
+  }
+  if (r.valid && r.risk && !current.partial) {
+    $('facets').hidden = false;
+    for (const [k, title] of [
+      ['valid', '可保留'],
+      ['risk', '需修改'],
+    ]) {
+      const b = el('button', 'part ' + k, title);
+      b.setAttribute('aria-pressed', String(selectedPart === k));
+      b.title = r[k].text;
+      b.onclick = () => {
+        selectedPart = k;
+        draw();
+      };
+      $('facets').append(b);
+    }
+  }
   if (current.partial)
     live.append(
       el(
@@ -397,28 +606,61 @@ function draw() {
           : '仅核对了当前文献 [' + doc.number + ']，其他引文仍待查。',
       ),
     );
-  if (r.note && (!r.manual || r.note.includes('。')))
+  if (goodPart) live.append(el('p', 'reason', r.valid.text));
+  else if (r.note && (!r.manual || r.note.includes('。')))
     live.append(el('p', 'reason', r.manual ? r.note.slice(r.note.indexOf('。') + 1) : r.note));
-  if (r.ids.length) quote(passages[r.ids[0] - 1]);
-  if (r.ids.length > 1) {
-    const extra = passages[r.ids[1] - 1],
-      details = el('details', 'extra');
+  const ids = goodPart ? r.proof : r.ids;
+  const first = passages[ids[0] - 1];
+  if (first) {
+    reveal(first, false, kind === 'issue');
+    $('jumpEvidence').hidden = false;
+    $('jumpEvidence').textContent =
+      (goodPart ? '可保留' : r.risk ? '需修改' : short[kind]) +
+      ' · 查看' +
+      (first.page ? '第 ' + first.page + ' 页' : '第 ' + first.paragraph + ' 段') +
+      '依据';
+  }
+  if (ids.length > 1) {
+    const details = el('details', 'extra');
     details.append(
       el(
         'summary',
         '',
-        '补充依据 · ' + (extra.page ? '第 ' + extra.page + ' 页' : '第 ' + extra.paragraph + ' 段'),
+        '补充依据 · ' +
+          ids
+            .slice(1)
+            .map((id) =>
+              passages[id - 1]?.page
+                ? '第 ' + passages[id - 1].page + ' 页'
+                : '第 ' + passages[id - 1]?.paragraph + ' 段',
+            )
+            .filter((v, i, l) => l.indexOf(v) === i)
+            .join('、'),
       ),
     );
-    quote(extra, false, details);
+    for (const id of ids.slice(1)) quote(passages[id - 1], false, details);
     $('evidence').append(details);
   }
-  const proposal = revised(current);
+  showChange(current);
+  const proposal = goodPart ? '' : revised(current);
   if (proposal) {
-    $('proposal').textContent = proposal;
+    $('fixHead').textContent =
+      r.patch && r.risk.text.length + 4 < current.text.length ? '只修改划出的部分' : '建议改写';
+    $('removed').textContent = r.risk?.text || '';
+    $('removed').hidden = !r.patch;
+    $('proposal').textContent = r.patch || proposal;
+    $('apply').textContent = r.patch ? '采用修改' : '替换本句';
     $('revise').hidden = false;
   } else if (current.kept) {
     $('under').textContent = '已保留原句，核对记录仍会注明原文限制。';
+    $('under').hidden = false;
+  } else if (goodPart) {
+    const action = el('button', 'sub', '查看需修改的部分');
+    action.onclick = () => {
+      selectedPart = 'risk';
+      draw();
+    };
+    $('under').replaceChildren(action);
     $('under').hidden = false;
   } else if (r.state !== 'ok' && !current.other) {
     const keep = el('button', 'flat', '保留原句并记录');
@@ -428,7 +670,28 @@ function draw() {
   }
 }
 
+function showChange(s) {
+  if (!s) return;
+  const h = doc.history.findLast((x) => x.after === s.text && x.before !== x.after && x.before);
+  if (!h) return;
+  $('trail').hidden = false;
+  const details = el('details', 'history');
+  details.append(
+    el('summary', '', s.result ? '查看修改前后' : '已修改 · 新句尚未核对'),
+    el('p', 'was', h.before),
+    el('p', 'now', h.after),
+  );
+  if (h.note) details.append(el('p', 'caption', h.note));
+  $('trail').replaceChildren(details);
+  if (!s.result)
+    $('check').querySelector('span').textContent = pinned
+      ? '用锁定段落核对本句'
+      : items.length === 1
+        ? '复核修改后的句子'
+        : '在线核对';
+}
 async function run(only = false, viaClick = false) {
+  only = !!pinned || only;
   if (busy) {
     if (!viaClick) {
       resetBusy();
@@ -450,7 +713,7 @@ async function run(only = false, viaClick = false) {
   }
   if (!isSample() && !doc.acceptedCloud) {
     ask(
-      '将本次核对的正文与原文发送至 Kilo 和模型供应商？内容可能用于训练。请确认这份草稿和文献仅含公开测试材料。',
+      '本次和此稿后续的在线核对会将所选正文、前一句和文献文本发给 Kilo 及模型供应商，内容可能用于训练。确认只使用公开材料？',
       () => {
         doc.acceptedCloud = true;
         storage();
@@ -471,20 +734,34 @@ async function run(only = false, viaClick = false) {
   busy = controller;
   error = '';
   draw();
-  const timeout = setTimeout(() => controller.abort('timeout'), 75000);
+  const start = Date.now();
+  const ticker = setInterval(() => {
+    const seconds = Math.floor((Date.now() - start) / 1000);
+    const line = $('live').querySelector('.loading');
+    if (line && busy === controller)
+      line.replaceChildren(icon('inspect'), '正在核对 ' + batch.length + ' 句 · ' + seconds + ' 秒');
+  }, 1000);
+  const timeout = setTimeout(() => controller.abort('timeout'), 100000);
   try {
     const response = await review(
       paper,
-      passages,
+      pinned ? passages.filter((p) => p.paragraph === pinned) : passages,
       batch.map((item) => item.text),
       controller.signal,
-      isSample() ? seeds[active].preview : 0,
+      isSample() && active !== 'materials' ? seeds[active].preview : 0,
+      batch.map((item) => (only && items.indexOf(item) > 0 ? items[items.indexOf(item) - 1].text : '')),
     );
     if (busy !== controller) return;
     doc.model = response.model;
     batch.forEach((s, i) => {
       if (response.results[i]) {
-        s.result = response.results[i];
+        s.result = {
+          ...response.results[i],
+          scope: pinned || undefined,
+          model: response.model,
+          auditModel: response.auditModel,
+        };
+        selectedPart = 'risk';
         s.kept = false;
       }
     });
@@ -507,11 +784,15 @@ async function run(only = false, viaClick = false) {
     storage();
   } finally {
     clearTimeout(timeout);
+    clearInterval(ticker);
     if (busy === controller) {
       busy = null;
       draw();
       revealSentence();
-      if (innerWidth <= 960 && !error) $('live').scrollIntoView({ block: 'center' });
+      if (innerWidth <= 960 && !error) {
+        draft.blur();
+        $('live').scrollIntoView({ block: 'start' });
+      }
     }
   }
 }
@@ -526,6 +807,14 @@ function keepCurrent() {
   notify('已记录保留原句');
 }
 $('keep').onclick = keepCurrent;
+$('write').onclick = () => {
+  const s = items[at],
+    part = s?.result?.risk;
+  if (!s) return;
+  draft.focus();
+  draft.setSelectionRange(s.from + (part?.from || 0), s.from + (part?.to || s.text.length));
+  revealSentence();
+};
 $('apply').onclick = () => {
   const s = items[at],
     replacement = revised(s);
@@ -535,10 +824,12 @@ $('apply').onclick = () => {
   draft.value = doc.draft = doc.draft.slice(0, s.from) + replacement + doc.draft.slice(s.to);
   parse();
   at = cursor(s.from);
+  selectedPart = 'risk';
   storage();
   draw();
   revealSentence();
-  notify('已替换，请核对新句。可撤销。');
+  notify('已应用修改，可以撤销。');
+  if (innerWidth <= 960) draft.scrollIntoView({ block: 'center' });
 };
 $('undo').onclick = () => {
   stopEdit();
@@ -567,6 +858,14 @@ $('nextIssue').onclick = () => {
 };
 $('check').onclick = () => run(items.length > MAX_CLAIMS && items.every((s) => s.result));
 $('one').onclick = () => run(true);
+draft.addEventListener('beforeinput', () => {
+  if (!items.length) return;
+  const i = cursor(draft.selectionStart);
+  if (i !== at && draft.selectionStart !== draft.selectionEnd) {
+    stopEdit();
+    at = i;
+  }
+});
 draft.oninput = () => {
   resetBusy();
   if (!editSession) {
@@ -581,14 +880,18 @@ draft.oninput = () => {
   draw();
 };
 draft.onblur = stopEdit;
-draft.addEventListener('click', () => {
-  if (!items.length || draft.selectionEnd !== draft.selectionStart) return;
+function syncSelection() {
+  if (!items.length || draft.selectionStart !== draft.selectionEnd) return;
   const i = cursor(draft.selectionStart);
+  const part = items[i].result?.valid,
+    where = draft.selectionStart - items[i].from;
+  const nextPart = part && where >= part.from && where <= part.to ? 'valid' : 'risk';
   if (i !== at) stopEdit();
   at = i;
+  selectedPart = nextPart;
   draw();
-  if (!items[at]?.result && isSample()) run(false, true);
-});
+}
+draft.addEventListener('click', syncSelection);
 draft.onkeydown = (e) => {
   if (e.isComposing) return;
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -601,17 +904,11 @@ draft.onkeydown = (e) => {
   }
 };
 draft.onkeyup = (e) => {
-  if (/^(Home|End|ArrowLeft|ArrowRight|ArrowUp|ArrowDown|PageUp|PageDown)$/.test(e.key)) {
-    const i = cursor(draft.selectionStart);
-    if (i !== at) {
-      stopEdit();
-      at = i;
-      draw();
-    }
-  }
+  if (/^(Home|End|ArrowLeft|ArrowRight|ArrowUp|ArrowDown|PageUp|PageDown)$/.test(e.key)) syncSelection();
 };
 title.oninput = () => {
   doc.title = title.value;
+  $('reset').disabled = false;
   storage();
 };
 async function getSource(value) {
@@ -623,10 +920,24 @@ async function getSource(value) {
   }
   return map.get(value.source);
 }
+const previousMaterials =
+  '在这次基准测试中，带类型嵌入的注意力模型在 GPU 上训练更快[1]。\n这种训练速度优势在 CPU 上也成立[1]。';
 async function openDoc(id, fresh) {
   resetBusy();
   const nonce = ++loading;
-  const next = fresh || load(id) || (seeds[id] ? { ...seeds[id], items: [], history: [], model: '' } : null);
+  let next = fresh || load(id);
+  if (!next && seeds[id])
+    next = { ...seeds[id], items: [], history: [], model: '', indexVersion: 2, init: true };
+  if (
+    id === 'materials' &&
+    next &&
+    !next.indexVersion &&
+    !next.history?.length &&
+    next.draft === previousMaterials &&
+    next.title === '不同硬件上的模型训练速度' &&
+    !next.items?.some((s) => s.result?.manual)
+  )
+    next = { ...seeds[id], items: [], history: [], model: '', indexVersion: 2, init: true };
   if (!next) {
     notify('未能恢复这份草稿。');
     return;
@@ -649,21 +960,68 @@ async function openDoc(id, fresh) {
   }
   editSession = null;
   delete doc.acceptedCloud;
+  pinned = 0;
+  selectedPart = 'risk';
   passages = indexPaper(paper);
+  if (!doc.indexVersion) {
+    const previous = indexPaper(paper, true);
+    const remap = (ids) =>
+      Array.from(
+        new Set(
+          (ids || [])
+            .map((id) => {
+              const old = previous[id - 1];
+              return old
+                ? passages.find((p) => p.paragraph === old.paragraph && p.text.includes(old.text))?.id
+                : null;
+            })
+            .filter(Boolean),
+        ),
+      );
+    for (const h of doc.history) h.ids = remap(h.ids);
+    for (const s of doc.items)
+      if (s.result) {
+        const ids = remap(s.result.ids);
+        if (s.result.ids.length && ids.length !== s.result.ids.length) s.result = null;
+        else s.result.ids = ids;
+      }
+    doc.indexVersion = 2;
+  }
   sourceUrl = doc.source === 'own' ? pdfURLs.get(id) || '' : './papers/' + doc.source + '.pdf';
   if (!Array.from(select.options).some((o) => o.value === id)) select.add(new Option(doc.title, id));
   select.value = id;
   title.value = doc.title;
   draft.value = doc.draft;
   at = 0;
-  undoList = [];
+  if (fresh) undoByDoc.delete(id);
+  undoList = undoByDoc.get(id) || [];
+  undoByDoc.set(id, undoList);
   parse();
+  if (doc.init && records[id]?.draft === doc.draft && doc.source === records[id].source) {
+    const record = records[id];
+    if (
+      record.results.length === items.length &&
+      record.results.every((r) => r?.ids.every((n) => passages[n - 1]))
+    ) {
+      doc.model = record.model;
+      items.forEach((s, i) => {
+        s.result = { ...structuredClone(record.results[i]), archived: true, model: record.model };
+      });
+    }
+  }
+  delete doc.init;
+  const issue = items.findIndex((s) => s.result?.state === 'issue' && !s.kept);
+  if (issue >= 0) at = issue;
   ref();
   storage();
   draw();
   draft.parentElement.scrollTop = 0;
 }
 select.onchange = () => openDoc(select.value);
+for (const b of $('demoTabs').children) b.onclick = () => openDoc(b.dataset.demo);
+window.matchMedia('(min-width:961px)').addEventListener('change', () => {
+  if (doc) draw();
+});
 function ask(msg, cb) {
   $('question').textContent = msg;
   $('confirmAction').onclick = () => {
@@ -674,7 +1032,7 @@ function ask(msg, cb) {
 }
 $('reset').onclick = () =>
   ask('恢复示例并清除这份草稿的修改记录？', () =>
-    openDoc(active, { ...seeds[active], history: [], items: [], model: '' }),
+    openDoc(active, { ...seeds[active], history: [], items: [], model: '', init: true, indexVersion: 2 }),
   );
 function sourceDisplay() {
   $('own').hidden = $('source').value !== 'own';
@@ -859,7 +1217,7 @@ $('clear').onclick = () =>
 $('about').onclick = () => $('help').showModal();
 $('cloud').textContent = '在线模型 · 使用与隐私';
 $('how').textContent =
-  '在线模型会阅读文献文本和待查结论，返回判断及原句编号。高亮文字直接来自文献。服务有请求限额，短时间内请优先使用整段核对。';
+  '在线模型会阅读文献文本和待查结论，返回判断及原句编号。涉及数字时可能再向同一服务独立核验。文字证据取自论文，表 III 为人工转录，重要数据请回看原页。服务有请求限额，短时间内请优先使用整段核对。';
 for (const [k, name] of Object.entries(load('projects') || {}))
   if (/^draft-[a-f0-9-]+$/.test(k) && load(k)) select.add(new Option(name, k));
 window.addEventListener('resize', resize);
@@ -928,11 +1286,16 @@ $('confirmEvidence').onclick = () => {
   draw();
 };
 
+$('jumpEvidence').onclick = () => {
+  draft.blur();
+  $('live').scrollIntoView({ block: 'start' });
+};
 $('backDraft').onclick = () => {
   draft.scrollIntoView({ block: 'center' });
   revealSentence();
 };
-let initial = new URLSearchParams(location.search).get('paper') === 'materials' ? 'materials' : 'sleep';
+const entry = new URLSearchParams(location.search).get('paper');
+let initial = ['materials', 'mixed'].includes(entry) ? entry : 'sleep';
 try {
   const last = sessionStorage.getItem(key + 'last');
   if (

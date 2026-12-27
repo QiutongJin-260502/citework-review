@@ -1,0 +1,240 @@
+[
+  {
+    "id": "S01",
+    "paper": "sleep",
+    "claim": "这组本科生里，绩点偏低的同学，作息往往也没那么规律。",
+    "expected": "ok",
+    "evidence": [
+      {
+        "page": 6,
+        "anchor": "robust positive relationship between sleep regularity and academic grades"
+      }
+    ],
+    "reason": "调换两个变量的叙述次序，并同时将两者写成较低，仍然表达正相关。"
+  },
+  {
+    "id": "S02",
+    "paper": "sleep",
+    "claim": "让这批学生每天按时睡觉、按时起床，就能把他们的绩点提上去。",
+    "expected": "issue",
+    "evidence": [
+      {
+        "page": 6,
+        "anchor": "this is an association, and we cannot determine causality"
+      }
+    ],
+    "reason": "把学生间的相关性写成了对个人实施干预后的效果。"
+  },
+  {
+    "id": "S03",
+    "paper": "sleep",
+    "claim": "这项研究已经排除了作息规律性影响学业成绩的可能。",
+    "expected": "issue",
+    "evidence": [
+      {
+        "page": 6,
+        "anchor": "this is an association, and we cannot determine causality"
+      }
+    ],
+    "reason": "研究无法区分因果方向，也无法据此排除因果关系。"
+  },
+  {
+    "id": "S04",
+    "paper": "sleep",
+    "claim": "这些数据不足以断定更规律的作息会改善学生的学业成绩。",
+    "expected": "ok",
+    "evidence": [
+      {
+        "page": 6,
+        "anchor": "this is an association, and we cannot determine causality"
+      }
+    ],
+    "reason": "保留了作者对因果推断的限制。出现“改善”不代表作者在断言干预有效。"
+  },
+  {
+    "id": "S05",
+    "paper": "sleep",
+    "claim": "研究共招募了 61 名本科生入组，其中 59 人报告了绩点。",
+    "expected": "issue",
+    "evidence": [
+      {
+        "page": 9,
+        "anchor": "63 participants were enrolled."
+      },
+      {
+        "page": 10,
+        "anchor": "Grade Point Average (GPA) was reported by 59 participants."
+      }
+    ],
+    "reason": "第 1 页摘要所说的 61 名研究对象不能当作最初入组人数。方法写明 63 人入组，59 人报告绩点。后半句正确。"
+  },
+  {
+    "id": "S06",
+    "paper": "sleep",
+    "claim": "在提供绩点的 59 名学生中，睡眠规律指数与绩点的 Pearson 相关系数为 0.37。",
+    "expected": "ok",
+    "evidence": [
+      {
+        "page": 4,
+        "anchor": "n = 59, Pearson r = 0.37, p < 0.004"
+      }
+    ],
+    "reason": "研究结果直接给出了这项分析的变量、人数和相关系数。"
+  },
+  {
+    "id": "S07",
+    "paper": "sleep",
+    "claim": "学生睡眠时间越长，绩点就越高，两者呈显著正相关（r = 0.37）。",
+    "expected": "issue",
+    "evidence": [
+      {
+        "page": 6,
+        "anchor": "sleep duration and GPA (r = 0.12, p = 0.37)"
+      },
+      {
+        "page": 4,
+        "anchor": "n = 59, Pearson r = 0.37, p < 0.004"
+      }
+    ],
+    "reason": "睡眠时长与绩点的 r 为 0.12，p 为 0.37。显著正相关的另一项分析使用睡眠规律指数。"
+  },
+  {
+    "id": "S08",
+    "paper": "sleep",
+    "claim": "昏暗光线下褪黑素开始分泌的时间（DLMO）与绩点的相关系数为 0.37，未达到统计显著。",
+    "expected": "ok",
+    "evidence": [
+      {
+        "page": 6,
+        "anchor": "DLMO was also not significantly correlated with GPA (r = 0.37, p = 0.08)"
+      }
+    ],
+    "reason": "DLMO 与绩点这组结果的 p 为 0.08。规律指数与绩点的 r 恰好也是 0.37，但显著性不能互换。"
+  },
+  {
+    "id": "S09",
+    "paper": "sleep",
+    "claim": "仅按前 14 天的作息分组时，规律组与不规律组的绩点差异已达到统计显著。",
+    "expected": "issue",
+    "evidence": [
+      {
+        "page": 6,
+        "anchor": "the difference in these subgroups (n = 12 each) was not significant"
+      },
+      {
+        "page": 6,
+        "anchor": "full 30-day sleep record, rather than 14 days"
+      }
+    ],
+    "reason": "初次分组各 12 人，p 为 0.16。按完整 30 天记录重新分组后才观察到显著差异。"
+  },
+  {
+    "id": "S10",
+    "paper": "sleep",
+    "claim": "睡眠规律指数每高 10 分，学生的绩点平均高 0.10 分，但不能据此承诺调整作息后能提分。",
+    "expected": "ok",
+    "evidence": [
+      {
+        "page": 5,
+        "anchor": "An increase of 10 in SRI was associated with an average increase of 0.10 in GPA."
+      },
+      {
+        "page": 6,
+        "anchor": "this is an association, and we cannot determine causality"
+      }
+    ],
+    "reason": "前半句准确描述样本中的平均关联，后半句保留了因果限制。"
+  },
+  {
+    "id": "S11",
+    "paper": "sleep",
+    "claim": "这批学生中，主修工程学的学生占三成。",
+    "expected": "unknown",
+    "evidence": [],
+    "reason": "论文没有提供专业分布，无法核实该比例。",
+    "scope": [
+      {
+        "page": 9,
+        "anchor": "Full-time undergraduates (excluding first-years), aged 18+"
+      }
+    ]
+  },
+  {
+    "id": "M01",
+    "paper": "materials",
+    "claim": "在作者报告的基准测试中，带类型嵌入的注意力模型在 GPU 上训练更快，CPU 上没有观察到同样的训练优势。",
+    "expected": "ok",
+    "evidence": [
+      {
+        "page": 17,
+        "anchor": "advantage of faster training on GPUs"
+      },
+      {
+        "page": 17,
+        "anchor": "this advantage is not observed on CPUs or MD simulations"
+      }
+    ],
+    "reason": "同段报告 GPU 上的训练优势，也限定了该优势的适用范围。"
+  },
+  {
+    "id": "M02",
+    "paper": "materials",
+    "claim": "在这组基准中，带类型嵌入的注意力模型不论用 CPU 还是 GPU 训练都更快。",
+    "expected": "issue",
+    "evidence": [
+      {
+        "page": 17,
+        "anchor": "this advantage is not observed on CPUs or MD simulations"
+      },
+      {
+        "page": 17,
+        "anchor": "advantage of faster training on GPUs"
+      }
+    ],
+    "reason": "GPU 上的结果不能直接推广到 CPU。应保留 GPU 的发现并改正 CPU 断言。"
+  },
+  {
+    "id": "M03",
+    "paper": "materials",
+    "claim": "带类型嵌入的注意力模型在 GPU 上缩短了训练时间，也让分子动力学模拟跑得更快。",
+    "expected": "issue",
+    "evidence": [
+      {
+        "page": 17,
+        "anchor": "this advantage is not observed on CPUs or MD simulations"
+      },
+      {
+        "page": 17,
+        "anchor": "advantage of faster training on GPUs"
+      }
+    ],
+    "reason": "第二个断言把训练速度外推到了分子动力学模拟。文中明确说未观察到这项优势。"
+  },
+  {
+    "id": "M04",
+    "paper": "materials",
+    "claim": "引入类型嵌入的注意力模型在高熵合金体系上更准确，在二肽体系上的精度则与对照相当。",
+    "expected": "ok",
+    "evidence": [
+      {
+        "page": 17,
+        "anchor": "better accuracy for the HEA system and equivalent accuracy for the dipeptide system"
+      }
+    ],
+    "reason": "作者分别描述了两个体系的精度。训练速度与精度需要分开判断。"
+  },
+  {
+    "id": "M05",
+    "paper": "materials",
+    "claim": "这项基准测试报告，在 A100 上完成一次高熵合金模型训练的碳排放量为 2 千克二氧化碳当量。",
+    "expected": "unknown",
+    "evidence": [],
+    "reason": "论文报告了训练性能，没有给出该次训练的碳排放量。每步耗时无法直接确定排放量。",
+    "scope": [
+      {
+        "page": 17,
+        "anchor": "advantage of faster training on GPUs"
+      }
+    ]
+  }
+]

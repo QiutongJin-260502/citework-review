@@ -54,10 +54,19 @@ export function makeReport({ title, paper, passages, draft, items, history, mode
     const page = number(p.page),
       paragraph = number(p.paragraph);
     const location =
-      [page && '第 ' + page + ' 页', paragraph && '第 ' + paragraph + ' 段'].filter(Boolean).join(' · ') ||
-      '原文片段 ' + (i + 1);
+      [
+        page && '第 ' + page + ' 页',
+        p.table ? '表 III · HEA · FP64 · ' + text(p.table.hw) : paragraph && '第 ' + paragraph + ' 段',
+      ]
+        .filter(Boolean)
+        .join(' · ') || '原文片段 ' + (i + 1);
     index.set(key, { location, quote: text(p.text) });
   });
+  function scopeLabel(scope) {
+    if (!number(scope)) return '';
+    const page = number(paper?.sections?.[scope - 1]?.page);
+    return page ? '仅核对第 ' + page + ' 页选段' : '仅核对第 ' + number(scope) + ' 段';
+  }
   const cited = new Map();
   function evidence(ids) {
     const keys = [...new Set(list(ids).map(line))];
@@ -85,6 +94,10 @@ export function makeReport({ title, paper, passages, draft, items, history, mode
             : '需复核';
       const marks = [
         state,
+        r?.archived && '示例记录',
+        r?.manual && '人工核对',
+        scopeLabel(r?.scope),
+        r?.audited && '已复查数字',
         i.partial && '其余引文待查',
         i.kept && '已保留原句',
         refs.label,
@@ -99,6 +112,12 @@ export function makeReport({ title, paper, passages, draft, items, history, mode
         detail: [
           '**句 ' + (n + 1) + '　' + marks + '**',
           text(i.text),
+          r?.valid && '可保留　' + text(r.valid.text) + '　' + evidence(r.proof).label,
+          r?.risk &&
+            '需复核　' +
+              text(r.risk.text) +
+              '　' +
+              evidence(r.ids.filter((id) => !r.proof?.includes(id))).label,
           note,
           fix && '建议改为「' + fix + '」',
         ]
@@ -124,6 +143,10 @@ export function makeReport({ title, paper, passages, draft, items, history, mode
         '**' + [String(n + 1), kind, refs.label].filter(Boolean).join(' · ') + '**',
         before && '原句　' + before,
         h.kind !== 'keep' && after && before !== after && '改为　' + after,
+        h.valid && '已核实部分　' + text(h.valid) + '　' + evidence(h.proof).label,
+        h.risk &&
+          '核对片段　' + text(h.risk) + '　' + evidence(h.ids.filter((id) => !h.proof?.includes(id))).label,
+        scopeLabel(h.scope),
         text(h.note),
       ]
         .filter(Boolean)

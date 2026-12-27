@@ -1,0 +1,72 @@
+[
+  {
+    "source": "A",
+    "response": 200,
+    "model": "reflection/beam-contributor",
+    "content": {
+      "results": [
+        {
+          "t": 1,
+          "v": "ok",
+          "kind": "supported",
+          "ids": [
+            3
+          ],
+          "why": "乙方案平均输出文件 710 kB，小于甲方案 860 kB。"
+        },
+        {
+          "t": 2,
+          "v": "issue",
+          "kind": "conflict",
+          "ids": [
+            5,
+            4
+          ],
+          "why": "乙方案峰值信噪比更高，但编码能耗也更高，不是降低。",
+          "valid": "与甲方案相比，乙方案提高了平均峰值信噪比",
+          "proof": [
+            4
+          ],
+          "risk": "同时降低了平均编码能耗",
+          "patch": "同时提高了平均编码能耗"
+        }
+      ]
+    }
+  },
+  {
+    "source": "B",
+    "response": 200,
+    "model": "reflection/beam-contributor",
+    "content": {
+      "results": [
+        {
+          "t": 1,
+          "v": "issue",
+          "kind": "conflict",
+          "ids": [
+            4
+          ],
+          "why": "原文显示乙平均输出文件 825 kB，大于甲的 690 kB。",
+          "risk": "乙方案的平均输出文件比甲方案小",
+          "patch": "乙方案的平均输出文件比甲方案大"
+        },
+        {
+          "t": 2,
+          "v": "issue",
+          "kind": "conflict",
+          "ids": [
+            5,
+            3
+          ],
+          "why": "乙降低了编码能耗，但峰值信噪比从 39.0 dB 降至 35.5 dB。",
+          "valid": "降低了平均编码能耗",
+          "proof": [
+            3
+          ],
+          "risk": "提高了平均峰值信噪比",
+          "patch": "降低了平均峰值信噪比"
+        }
+      ]
+    }
+  }
+]

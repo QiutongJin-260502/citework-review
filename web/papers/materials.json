@@ -637,6 +637,26 @@
     {
       "page": 19,
       "text": "The package also has rich and flexible APIs, making it easier to integrate with other molecular simulation packages. DeePMD-kit is open to contributions from researchers in computational science, and we hope that the community will continue to develop and enhance its features in the future."
+    },
+    {
+      "page": 17,
+      "table": {
+        "hw": "A100",
+        "a": "30.5",
+        "b": "11.7",
+        "c": "10.9"
+      },
+      "text": "[Table III, selected cells transcribed] HEA | NVIDIA Tesla A100 GPU | training performance (ms/step) | se_e2_a FP64: 30.5 | se_atten FP64: 11.7 | se_e2_a FP64c (compressed): 10.9"
+    },
+    {
+      "page": 17,
+      "table": {
+        "hw": "EPYC",
+        "a": "53.4",
+        "b": "159",
+        "c": "19.4"
+      },
+      "text": "[Table III, selected cells transcribed] HEA | 128 AMD EPYC 7742 CPU cores | training performance (ms/step) | se_e2_a FP64: 53.4 | se_atten FP64: 159 | se_e2_a FP64c (compressed): 19.4"
     }
   ]
 }

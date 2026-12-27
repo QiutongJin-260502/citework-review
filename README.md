@@ -1,51 +1,63 @@
-# 引文核对 · Citework
+# Citework · 引文核对
 
-[打开工作台](https://citework-paper-review.cherishedshortbread256.chatgpt.site/)　·　[直接试 DeePMD-kit v2](https://citework-paper-review.cherishedshortbread256.chatgpt.site/?paper=materials)
+[打开工作台](https://citework-paper-review.cherishedshortbread256.chatgpt.site/)　·　[核对一句里的两项断言](https://citework-paper-review.cherishedshortbread256.chatgpt.site/?paper=mixed)　·　[对照 DeePMD 的原表](https://citework-paper-review.cherishedshortbread256.chatgpt.site/?paper=materials)　·　[查看评测](eval/README.md)
 
-写综述时，原文说两者相关，草稿却写成了一项干预能带来改善。点一下这句话，对照作者给出的限制条件，决定怎么改，最后把正文和依据分别交给合作者。
+一篇论文可以支持一句话的前半句，却无法支持后半句。Citework 让写综述的人保留有出处的数据，只改越过证据的几个字。
 
-![核对结果，左侧为两句可编辑的综述，右侧标出论文第 6 页的因果限制](docs/review.png)
+![一句话中，前半句的数据保留，后半句的因果推断需要修改。](docs/review.png)
 
-## 试两组对照
+## 三次点击能查清什么
 
-| 公开论文 | 先查这一句 | 改成这样再查 | 对照位置 |
-| --- | --- | --- | --- |
-| [睡眠规律性与学业表现](https://citework-paper-review.cherishedshortbread256.chatgpt.site/) | 在这组学生中，作息规律性与绩点呈正相关。 | 只要固定作息，就能提高学生的绩点。 | [PDF 第 6 页](web/papers/sleep.pdf#page=6)，作者明确说明无法推断因果。 |
-| [DeePMD-kit v2](https://citework-paper-review.cherishedshortbread256.chatgpt.site/?paper=materials) | 在该基准中，带类型嵌入的注意力模型在 GPU 上训练更快。 | 在 CPU 上也有同样的训练加速。 | [PDF 第 17 页](web/papers/materials.pdf#page=17)，作者区分了 GPU 和 CPU 的测试结果。 |
+1. **同一段，换一个动词。** 在[第一份稿件](https://citework-paper-review.cherishedshortbread256.chatgpt.site/)中分别点两句话。论文第 6 页先报告睡眠规律性与绩点正相关，紧接着指出无法确定因果。选中“锁定本段”，可以把第二句改成“这也排除了作息规律影响成绩的可能”，只让模型用这段话再核对。无法确认一种影响，同样无法排除它。
+2. **一句话，两个出处。** [复合句](https://citework-paper-review.cherishedshortbread256.chatgpt.site/?paper=mixed)里的 59 人和 r = 0.37 来自第 4 页，因果限制在第 6 页。点正文不同部分或“可保留”“需修改”，再点“自己改”。编辑器只选中有问题的部分。采纳建议会保留原数据、引文编号和撤销记录。改过的句子必须重新核对。
+3. **同一模型，换一台机器。** [DeePMD-kit v2](https://citework-paper-review.cherishedshortbread256.chatgpt.site/?paper=materials)的表 III 里，在 HEA、FP64、未压缩条件下，比较 se_atten 与 se_e2_a 的单步训练耗时。A100 上为 11.7 与 30.5 毫秒，128 核 EPYC 上为 159 与 53.4 毫秒。点设备名，在 PDF 第 17 页核实对应的两格。训练耗时无法直接说明分子动力学模拟速度。
 
-点击示例中的任一句，首次会在线核对这段文字。再点另一句，查看同段里的另一条证据。直接改正文后，用 **Ctrl + Enter** 重查光标所在的句子。模型和选取的补充依据可能随请求变化。
+打开时展示三份**事先保存的模型核对记录**。点击“在线重新核对”会重新请求模型。改写后的结论没有预置答案。免费模型的在线结果可能变化。
 
-## 核对自己的文字
+## 换成自己的任务
 
-1. **新建核对**。粘贴一段公开的综述和参考文献原文，或导入有文本层的公开 PDF。填入该文献在正文中的编号。
-2. **逐句查证**。查看高亮原文、上下文和页码。原文不足时标为需复核。含多个引文编号的句子仍保留其他文献待查提示。
-3. **由作者取舍**。可以替换、保留、撤销或直接重写。用“查找并手选依据”可选一至两句原文，记录自己的判断和备注，无需调用模型。更换文献时留存原稿，在副本上重新核对。
-4. **导出**。正文可复制或下载为 TXT。Markdown 核对单包含稿件、未解决的疑点、原文依据、页码或段号，以及修改与取舍记录。
+点“新建核对”，粘贴公开的综述和文献段落，或导入文本 PDF。每次选一篇来源，填入对应的引文编号。手选原句、记录个人判断和导出均可独立完成。更换文献会保留旧稿并另开副本，避免沿用旧证据。
 
-## 数据与适用范围
+编辑时旧依据仍可查阅，旧判断立即失效。作者可以采用局部修改、自己写、保留原句，或把证据不足的判断留待下一次核实。导出菜单提供纯文本和包含原句、页码、未决项与修改记录的 Markdown 核对单。
 
-- 无需注册或配置密钥。浏览器通过 [Kilo Gateway 匿名访问](https://kilo.ai/docs/gateway/authentication)调用 [Auto Free](https://kilo.ai/docs/getting-started/using-kilo-for-free)。免费模型按可用性路由，受网络和频率限制。接口不可用时仍能手选原句和导出。
-- **在线核对仅用于公开资料。** 待核句、文献题名和提取的原文会发给 Kilo 及上游模型供应商。请勿提交未发表研究、个人信息或受限材料。自有材料首次发送前会提示确认。
-- 草稿、抽取的文本和核对记录保存在当前浏览器。原始 PDF 文件留在本机，刷新后可重新关联原文件。可在页面底部的“使用与隐私”里清除记录。
-- 一次核对一篇，每批最多 12 句。文本 PDF 限 20 MB、80 页，文献文本约 7 万字符。超长文献可粘贴相关章节。扫描件需先做文字识别。公式、图表、分栏及跨页文本可能提取不完整，重要数字请回看原页。
+## 哪一步值得验证
 
-## 实现与验证
+用两篇论文的 16 个断言对照初版与末轮，整体判定都命中 15 题。在有指定证据的 14 题里，找齐预先标明的证据从 8 题增至 13 题。末轮多用了一次在线请求。四轮的[完整结果、错误和复现方法](eval/README.md)均保留，包含表现更差的一轮。
 
-[原文索引及模型调用](web/inference.mjs)将句子编号后交给模型，要求返回判断、原句编号、理由和建议。网页用编号从文献文本取回引文。没有有效编号的肯定或否定结论会降为需复核。原句能定位仍不保证推论正确，留给作者核实。
+最值得重看的错误是 **61 人究竟代表谁**。研究招募了 63 人，摘要描述 61 人，报告绩点的有 59 人。初版看到 61 就放行。末轮两次判断有分歧，展示三处证据并交回作者，严格评分仍算未命中。这个开发集用于回归检查，不能代表任意新论文的准确率。
 
-[编辑与人工核对](web/app.mjs) · [PDF 提取](web/import/filekit.js) · [核对单导出](web/report.mjs) · [离线测试](test/citework.test.mjs)
+另有[不改正文、只换来源的模拟对照](eval/transfer.md)。同一句整体两次都不成立，真正该保留的半句却互换了。
 
-网页由静态文件组成。开发预览可在仓库根目录执行以下命令，然后访问 [本地页面](http://127.0.0.1:8080)。
+## 判断怎样产生
+
+- [证据与模型](web/inference.mjs)会给文献原句连续编号。在线模型判断断言、选择编号并提出局部修改。网页从原文取回证据，拒绝越界编号、重复答案和不能唯一定位的替换范围。数字复查独立读取原文，不把上一轮的判断作为答案传入。两次分歧会退回复核。
+- [作者编辑](web/app.mjs)把判断绑定到草稿和当前来源。可以限定单段重查，含多篇引文时其余来源保留待查。人工核对不会被批量检查覆盖。[导出记录](web/report.mjs)区分已修改、保留和未核对。
+- [原页预览](web/reader.mjs)在浏览器渲染 PDF，匹配文本位置。找不到可靠位置时提示手动核查。DeePMD 表 III 的两行经过人工校录，仅该表提供成对单元格高亮。普通导入暂不承诺解析任意表格。
+- [保存的示例](web/records.mjs)和[评测集](eval/)分开管理。评测文件不会发布到工作台，网页不会查询评测答案。
+
+## 限制和隐私
+
+浏览器通过 [Kilo 匿名接口](https://kilo.ai/docs/gateway/authentication)调用 [Auto Free](https://kilo.ai/docs/getting-started/using-kilo-for-free)。无需登录或密钥，存在网络、限流和模型切换风险。**在线核对只使用公开资料。** 所选文字、必要的前句、文献标题及原文文本会发给 Kilo 和上游模型供应商，可能被记录。请勿提交个人信息、未公开论文或保密内容。故障时可手选依据，工具不会伪造成功结果。
+
+草稿和已抽取的文本保存在当前浏览器，可通过“使用与隐私”清除。原始 PDF 留在本机，刷新后可重新关联。每批最多 12 句，文本 PDF 限 80 页、20 MB，原文约 7 万字符。扫描件需先做文字识别。公式、分栏、图表与跨页文字须对照原件。
+
+## 开发与复核
+
+静态网页，无构建步骤。在仓库根目录启动开发服务器，打开 [本地预览](http://127.0.0.1:8080)。测试使用 Node.js 22 或更高版本，无需模型请求。
 
 ```sh
 python -m http.server 8080 --bind 127.0.0.1 --directory web
 ```
 
-使用 Node.js 22 或更高版本执行 `node --test`。测试不调用外部模型。
+```sh
+node --test
+node eval/bench.mjs check
+node eval/bench.mjs compare eval/baseline.json eval/current.json
+```
 
-## 文献与许可
+## 论文与许可
 
-- Phillips, A. J. K. 等（2017）. [Irregular sleep/wake patterns are associated with poorer academic performance and delayed circadian and sleep/wake timing](https://doi.org/10.1038/s41598-017-03171-4). *Scientific Reports*, 7, 3216.
-- Zeng, J. 等（2023）. [DeePMD-kit v2: A software package for deep potential models](https://doi.org/10.1063/5.0155600). *The Journal of Chemical Physics*, 159, 054801.
+- Phillips, A. J. K. 等（2017）. [Irregular sleep/wake patterns are associated with poorer academic performance and delayed circadian and sleep/wake timing](https://doi.org/10.1038/s41598-017-03171-4). *Scientific Reports*, 7, 3216. [PDF](web/papers/sleep.pdf)
+- Zeng, J. 等（2023）. [DeePMD-kit v2: A software package for deep potential models](https://doi.org/10.1063/5.0155600). *The Journal of Chemical Physics*, 159, 054801. [PDF](web/papers/materials.pdf)
 
-两篇论文按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可使用，另有标注的材料除外。保留原 PDF。网页文本按页整理，修复部分断行并加高亮，略去部分图表、公式和参考文献。PDF 解析使用 [PDF.js](web/import/pdfjs/LICENSE)，相关字库和字符映射许可随文件保留。
+两篇论文按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，另有标注的材料除外。保留原始 PDF。展示用文本按页整理、修复断行并加高亮，省略部分公式、图表和参考文献。表 III 仅转录指定行与列。解析使用 [PDF.js](web/import/pdfjs/LICENSE)，字体和字符映射的许可随文件保留。

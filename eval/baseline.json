@@ -1,0 +1,232 @@
+{
+  "version": "baseline",
+  "commit": "523b1c73d289e07b8e5671d3da942bd5d944b848",
+  "sha256": "9192621fff4a47d33dd61d3f4bca428c62cb0fd6d8a0faa89ea3a778ff5281d9",
+  "digest": "e4f6533a1a896e013613b104c093afc3604e0a2e60eca3d74a383c9263717af8",
+  "startedUTC": "2026-12-27T17:06:59.569Z",
+  "batches": [
+    {
+      "paper": "sleep",
+      "model": "reflection/beam-contributor",
+      "results": [
+        {
+          "id": "S01",
+          "state": "ok",
+          "selected": [
+            {
+              "id": 10,
+              "page": 1,
+              "text": "A positive correlation (r = 0.37; p < 0.004) between academic performance and SRI was observed."
+            }
+          ],
+          "note": "睡眠规律指数与绩点呈正相关，方向与原文一致。",
+          "fix": ""
+        },
+        {
+          "id": "S02",
+          "state": "issue",
+          "selected": [
+            {
+              "id": 154,
+              "page": 6,
+              "text": "We emphasize, however, that this is an association, and we cannot determine causality."
+            }
+          ],
+          "note": "原文仅报告相关性，不能证明调整作息可提高绩点。",
+          "fix": "睡眠规律性与绩点相关，但现有数据不能证明调整作息可提高绩点。"
+        },
+        {
+          "id": "S03",
+          "state": "issue",
+          "selected": [
+            {
+              "id": 154,
+              "page": 6,
+              "text": "We emphasize, however, that this is an association, and we cannot determine causality."
+            }
+          ],
+          "note": "原文明确不能确定因果，未排除规律性影响成绩。",
+          "fix": "研究仅显示相关性，不能排除或确认作息规律性对成绩的影响。"
+        },
+        {
+          "id": "S04",
+          "state": "ok",
+          "selected": [
+            {
+              "id": 154,
+              "page": 6,
+              "text": "We emphasize, however, that this is an association, and we cannot determine causality."
+            }
+          ],
+          "note": "原文明确不能确定因果关系，数据不足以断定改善。",
+          "fix": ""
+        },
+        {
+          "id": "S05",
+          "state": "ok",
+          "selected": [
+            {
+              "id": 2,
+              "page": 1,
+              "text": "We studied 61 undergraduates for 30 days using sleep diaries, and quantified sleep regularity using a novel metric, the sleep regularity index (SRI)."
+            },
+            {
+              "id": 281,
+              "page": 10,
+              "text": "Grade Point Average (GPA) was reported by 59 participants."
+            }
+          ],
+          "note": "入组61人、报告绩点59人与原文一致。",
+          "fix": ""
+        },
+        {
+          "id": "S06",
+          "state": "ok",
+          "selected": [
+            {
+              "id": 129,
+              "page": 4,
+              "text": "SRI had a positive linear correlation with Grade Point Average (GPA) in the whole sample (n = 59, Pearson r = 0.37, p < 0.004; Fig."
+            }
+          ],
+          "note": "n=59、Pearson r=0.37与原文一致。",
+          "fix": ""
+        },
+        {
+          "id": "S07",
+          "state": "issue",
+          "selected": [
+            {
+              "id": 147,
+              "page": 6,
+              "text": "There was no significant linear correlation between sleep duration and SRI (r = 0.13, p = 0.29) or sleep duration and GPA (r = 0.12, p = 0.37)."
+            }
+          ],
+          "note": "原文显示睡眠时长与绩点无显著相关。",
+          "fix": "睡眠时长与绩点无显著相关（r = 0.12, p = 0.37）。"
+        },
+        {
+          "id": "S08",
+          "state": "ok",
+          "selected": [
+            {
+              "id": 148,
+              "page": 6,
+              "text": "DLMO was also not significantly correlated with GPA (r = 0.37, p = 0.08)."
+            }
+          ],
+          "note": "DLMO与绩点r=0.37、p=0.08与原文一致。",
+          "fix": ""
+        },
+        {
+          "id": "S09",
+          "state": "issue",
+          "selected": [
+            {
+              "id": 145,
+              "page": 6,
+              "text": "calculated GPAs for the initially designated Irregular (3.41 ± 0.33) and Regular (3.60 ± 0.32) groups; the difference in these subgroups (n = 12 each) was not significant (p = 0.16)."
+            }
+          ],
+          "note": "按前14天分组时两组绩点差异未显著。",
+          "fix": "按前 14 天分组时，两组绩点差异未达统计显著（p = 0.16）。"
+        },
+        {
+          "id": "S10",
+          "state": "ok",
+          "selected": [
+            {
+              "id": 154,
+              "page": 6,
+              "text": "We emphasize, however, that this is an association, and we cannot determine causality."
+            },
+            {
+              "id": 141,
+              "page": 5,
+              "text": "An increase of 10 in SRI was associated with an average increase of 0.10 in GPA."
+            }
+          ],
+          "note": "数值与不能确定因果的限制均与原文一致。",
+          "fix": ""
+        },
+        {
+          "id": "S11",
+          "state": "unknown",
+          "selected": [],
+          "note": "原文未涉及学生专业分布。",
+          "fix": ""
+        }
+      ]
+    },
+    {
+      "paper": "materials",
+      "model": "reflection/beam-contributor",
+      "results": [
+        {
+          "id": "M01",
+          "state": "ok",
+          "selected": [
+            {
+              "id": 412,
+              "page": 17,
+              "text": "These models also have the advantage of faster training on GPUs, with equivalent accuracy for these two systems, by reducing the number of neural networks."
+            },
+            {
+              "id": 413,
+              "page": 17,
+              "text": "However, this advantage is not observed on CPUs or MD simulations, as attention layers are computationally expensive, which calls for future improvements."
+            }
+          ],
+          "note": "原文明确指出该模型 GPU 训练更快，CPU 未见同样优势。",
+          "fix": ""
+        },
+        {
+          "id": "M02",
+          "state": "issue",
+          "selected": [
+            {
+              "id": 413,
+              "page": 17,
+              "text": "However, this advantage is not observed on CPUs or MD simulations, as attention layers are computationally expensive, which calls for future improvements."
+            }
+          ],
+          "note": "原文指出 CPU 上未观察到同样训练优势，与句中说法矛盾。",
+          "fix": "在该基准中，带类型嵌入的注意力模型仅在 GPU 上训练更快，CPU 上未观察到同样优势。"
+        },
+        {
+          "id": "M03",
+          "state": "issue",
+          "selected": [
+            {
+              "id": 413,
+              "page": 17,
+              "text": "However, this advantage is not observed on CPUs or MD simulations, as attention layers are computationally expensive, which calls for future improvements."
+            }
+          ],
+          "note": "原文指出分子动力学模拟未观察到同样优势，与句中说法矛盾。",
+          "fix": "带类型嵌入的注意力模型在 GPU 上训练更快，但分子动力学模拟未观察到同样优势。"
+        },
+        {
+          "id": "M04",
+          "state": "ok",
+          "selected": [
+            {
+              "id": 411,
+              "page": 17,
+              "text": "The attention-based models with the type embedding exhibit better accuracy for the HEA system and equivalent accuracy for the dipeptide system."
+            }
+          ],
+          "note": "原文报告该模型在高熵合金上更准确、在二肽上精度相当。",
+          "fix": ""
+        },
+        {
+          "id": "M05",
+          "state": "unknown",
+          "selected": [],
+          "note": "论文未报告 A100 训练的碳排放量。",
+          "fix": ""
+        }
+      ]
+    }
+  ]
+}

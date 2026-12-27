@@ -7,7 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; connect-src 'self' https://ai-gateway.kilo.ai; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; connect-src 'self' blob: https://ai-gateway.kilo.ai; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>引文核对 · Citework</title>
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
@@ -18,10 +18,15 @@
       <div class="header-inner">
         <div class="brand"><img alt="" width="33" height="33" src="icon.svg" />引文核对</div>
         <span class="rule"></span>
-        <div class="switch">
+        <nav id="demoTabs" aria-label="切换核对示例">
+          <button data-demo="sleep">相关与因果</button><button data-demo="mixed">复合句核对</button
+          ><button data-demo="materials">DeePMD 表格</button>
+        </nav>
+        <div class="switch" id="switch">
           <select aria-label="切换草稿和论文" id="project">
             <option value="sleep">睡眠与绩点</option>
-            <option value="materials">DeePMD-kit v2</option></select
+            <option value="mixed">复合句核对</option>
+            <option value="materials">DeePMD-kit v2 · 表 III</option></select
           ><i data-icon="down"></i>
         </div>
         <div class="push"></div>
@@ -57,6 +62,9 @@
               value="睡眠规律性与学业表现"
               placeholder="未命名草稿"
             />
+            <div id="draftMeta">
+              <span id="mode"></span><span id="tip">点击句子查看依据，可直接编辑</span>
+            </div>
             <div class="inputbox">
               <div id="paint" aria-hidden="true"></div>
               <textarea
@@ -64,14 +72,15 @@
                 aria-label="综述正文，可直接改写"
                 spellcheck="false"
                 placeholder="粘贴或输入你要核对的结论…"
-                rows="4"
+                rows="2"
                 maxlength="12000"
               ></textarea>
             </div>
+            <button id="jumpEvidence" class="quiet-act" hidden></button>
             <div class="controls">
               <button class="primary" id="check"><i data-icon="inspect"></i><span>核对全文</span></button>
               <button class="quiet-act" id="one">只核对本句</button
-              ><span id="hint" class="small">点击句子看依据，可直接改写</span>
+              ><span id="hint" class="small">点击正文看依据，可直接编辑</span>
             </div>
             <div id="progress" hidden>
               <div class="summary">
@@ -81,6 +90,7 @@
               <div id="sentenceNav" aria-label="逐句选择"></div>
             </div>
             <div id="info" class="small" role="status"></div>
+            <div id="toolsLeft"></div>
           </div>
         </article>
         <aside aria-label="原文对照">
@@ -106,16 +116,28 @@
               <button class="flat" id="manual"><i data-icon="inspect"></i>查找并手选依据</button>
             </div>
             <div id="live" aria-live="polite"></div>
+            <div id="facets" hidden></div>
             <div id="evidence"></div>
-            <section id="revise" hidden>
-              <div class="mini">建议改写</div>
-              <p id="proposal"></p>
-              <div class="actions">
-                <button class="primary" id="apply">替换本句</button>
-                <button class="flat" id="keep">保留原句</button>
+            <div id="footTools">
+              <button class="flat" id="pin" hidden>锁定本段</button
+              ><button class="flat" id="copyQuote" hidden><i data-icon="copy"></i>复制引文与出处</button>
+            </div>
+            <div id="toolsRight">
+              <div id="editing">
+                <section id="revise" hidden>
+                  <div class="mini" id="fixHead">建议改写</div>
+                  <div id="removed"></div>
+                  <p id="proposal"></p>
+                  <div class="actions">
+                    <button class="primary" id="apply">替换本句</button>
+                    <button class="flat" id="write">自己改</button
+                    ><button class="flat" id="keep">保留原句</button>
+                  </div>
+                </section>
+                <div id="under" hidden></div>
+                <div id="trail" hidden></div>
               </div>
-            </section>
-            <div id="under" hidden></div>
+            </div>
             <button id="backDraft" class="flat"><i data-icon="pencil"></i>回到正文</button>
           </div>
         </aside>
@@ -188,14 +210,14 @@
       </div>
       <div class="modalbody prose">
         <p>
-          每次核对当前一篇文献。先写下自己的结论，点「核对全文」或在句中按 Ctrl +
+          每次核对当前一篇文献。先写下自己的结论，点「在线核对」或在句中按 Ctrl +
           Enter。点击已核对的句子会在右侧显示原文。手动修改和采纳建议后可以重新核对，再导出正文或记录。全文核对保留已有的人工判断和选择保留的原句，单句重查则会更新判断。
         </p>
         <p id="how"></p>
         <p>
-          公开示例首次点句子会核对整段。自有文献只在主动核对时发送。浏览器提取 PDF
-          文本，原始文件保留在本机。Kilo
-          及上游供应商会收到待核对的文字、文献题名和原文文本，可能记录或使用这些内容改进模型。只使用公开测试资料，不要提交个人信息、未公开论文、受限文件或保密数据。<a
+          初始示例展示已保存的在线模型核对记录。重新核对、改写后主动核对会重新请求模型。可锁定一段文字，限定单句核对的证据范围，直到主动解除或切换草稿。自有文献只在主动核对时发送。浏览器提取
+          PDF 文本，原始文件保留在本机。Kilo
+          及上游供应商会收到待核对的文字、单句核对时可能带上的前一句、文献题名和原文文本，可能记录或使用这些内容改进模型。只使用公开测试资料，不要提交个人信息、未公开论文、受限文件或保密数据。<a
             href="https://kilo.ai/privacy"
             target="_blank"
             rel="noreferrer"
